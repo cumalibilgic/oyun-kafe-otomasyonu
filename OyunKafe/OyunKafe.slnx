@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="OyunKafe.Business/OyunKafe.Business.csproj" />
+  <Project Path="OyunKafe.DataAccess/OyunKafe.DataAccess.csproj" />
+  <Project Path="OyunKafe.Entities/OyunKafe.Entities.csproj" />
+  <Project Path="OyunKafe.UI/OyunKafe.UI.csproj" />
+</Solution>
