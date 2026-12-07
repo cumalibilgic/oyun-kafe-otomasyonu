@@ -1,0 +1,134 @@
+﻿using Microsoft.EntityFrameworkCore;
+using OyunKafe.DataAccess;
+using OyunKafe.Entities;
+
+namespace OyunKafe.Business
+{
+    public class OturumServisi
+    {
+        // Bos bir masada yeni oturum acar ve masayi "dolu" yapar
+        public Oturum Baslat(int masaId, int? musteriId = null)
+        {
+            using var context = new OyunKafeContext();
+            var masa = context.Masalar.Find(masaId)
+                ?? throw new IsKuraliException("Masa bulunamadı.");
+
+            if (masa.DoluMu)
+                throw new IsKuraliException($"{masa.Ad} zaten dolu.");
+
+            var oturum = new Oturum
+            {
+                MasaId = masaId,
+                MusteriId = musteriId,
+                BaslangicZamani = DateTime.Now
+            };
+
+            context.Oturumlar.Add(oturum);
+            masa.DoluMu = true;
+            context.SaveChanges();
+
+            return oturum;
+        }
+
+        // Masadaki acik oturumu siparisleriyle birlikte getirir (masa bossa null)
+        public Oturum? AktifOturumGetir(int masaId)
+        {
+            using var context = new OyunKafeContext();
+            return context.Oturumlar
+                .Include(o => o.Masa)
+                .Include(o => o.Musteri)
+                .Include(o => o.Siparisler).ThenInclude(s => s.Urun)
+                .FirstOrDefault(o => o.MasaId == masaId && o.BitisZamani == null);
+        }
+
+        // Acik oturuma urun ekler, stoktan duser
+        public void SiparisEkle(int oturumId, int urunId, int adet)
+        {
+            if (adet <= 0)
+                throw new IsKuraliException("Adet 0'dan büyük olmalıdır.");
+
+            using var context = new OyunKafeContext();
+            var oturum = context.Oturumlar.Find(oturumId)
+                ?? throw new IsKuraliException("Oturum bulunamadı.");
+
+            if (oturum.BitisZamani != null)
+                throw new IsKuraliException("Kapanmış bir oturuma sipariş eklenemez.");
+
+            var urun = context.Urunler.Find(urunId)
+                ?? throw new IsKuraliException("Ürün bulunamadı.");
+
+            if (urun.StokAdedi < adet)
+                throw new IsKuraliException($"Yetersiz stok. {urun.Ad} için kalan: {urun.StokAdedi}");
+
+            urun.StokAdedi -= adet;
+
+            context.OturumUrunleri.Add(new OturumUrun
+            {
+                OturumId = oturumId,
+                UrunId = urunId,
+                Adet = adet,
+                BirimFiyat = urun.Fiyat
+            });
+
+            context.SaveChanges();
+        }
+
+        // Yanlis girilen siparisi siler, urunu stoga geri koyar
+        public void SiparisSil(int siparisId)
+        {
+            using var context = new OyunKafeContext();
+            var siparis = context.OturumUrunleri
+                .Include(s => s.Oturum)
+                .Include(s => s.Urun)
+                .FirstOrDefault(s => s.Id == siparisId)
+                ?? throw new IsKuraliException("Sipariş bulunamadı.");
+
+            if (siparis.Oturum.BitisZamani != null)
+                throw new IsKuraliException("Kapanmış oturumun siparişi silinemez.");
+
+            siparis.Urun.StokAdedi += siparis.Adet;
+            context.OturumUrunleri.Remove(siparis);
+            context.SaveChanges();
+        }
+
+        // Oturumu kapatir, ucreti hesaplar ve masayi bosaltir
+        public Oturum Kapat(int oturumId)
+        {
+            using var context = new OyunKafeContext();
+            var oturum = context.Oturumlar
+                .Include(o => o.Masa)
+                .Include(o => o.Siparisler).ThenInclude(s => s.Urun)
+                .FirstOrDefault(o => o.Id == oturumId)
+                ?? throw new IsKuraliException("Oturum bulunamadı.");
+
+            if (!oturum.AktifMi)
+                throw new IsKuraliException("Bu oturum zaten kapatılmış.");
+
+            oturum.BitisZamani = DateTime.Now;
+
+            // COK BICIMLILIK: Masa PC ise normal hesap, PlayStation ise ek kollu hesap calisir
+            oturum.MasaUcreti = oturum.Masa.UcretHesapla(oturum.Sure);
+
+            oturum.Masa.DoluMu = false;
+            context.SaveChanges();
+
+            return oturum;
+        }
+
+        // Belirli bir gunde baslayan tum oturumlar (rapor ekrani icin)
+        public List<Oturum> GunlukOturumlar(DateTime gun)
+        {
+            DateTime baslangic = gun.Date;
+            DateTime bitis = baslangic.AddDays(1);
+
+            using var context = new OyunKafeContext();
+            return context.Oturumlar
+                .Include(o => o.Masa)
+                .Include(o => o.Musteri)
+                .Include(o => o.Siparisler).ThenInclude(s => s.Urun)
+                .Where(o => o.BaslangicZamani >= baslangic && o.BaslangicZamani < bitis)
+                .OrderBy(o => o.BaslangicZamani)
+                .ToList();
+        }
+    }
+}
