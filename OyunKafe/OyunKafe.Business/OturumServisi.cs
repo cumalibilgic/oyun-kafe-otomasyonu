@@ -41,6 +41,17 @@ namespace OyunKafe.Business
                 .FirstOrDefault(o => o.MasaId == masaId && o.BitisZamani == null);
         }
 
+        // Tum masalardaki acik oturumlar (ana ekrandaki masa kartlari icin)
+        public List<Oturum> AktifOturumlar()
+        {
+            using var context = new OyunKafeContext();
+            return context.Oturumlar
+                .Include(o => o.Masa)
+                .Include(o => o.Siparisler)
+                .Where(o => o.BitisZamani == null)
+                .ToList();
+        }
+
         // Acik oturuma urun ekler, stoktan duser
         public void SiparisEkle(int oturumId, int urunId, int adet)
         {

@@ -1,0 +1,359 @@
+using DevExpress.XtraBars.Ribbon;
+using DevExpress.XtraEditors;
+using DevExpress.XtraEditors.Controls;
+using OyunKafe.Business;
+using OyunKafe.Entities;
+using OyunKafe.UI.Modeller;
+using OyunKafe.UI.Yardimcilar;
+
+namespace OyunKafe.UI
+{
+    public partial class AnaForm : RibbonForm
+    {
+        private static readonly Color BosRenk = Color.FromArgb(46, 125, 50);
+        private static readonly Color DoluRenk = Color.FromArgb(198, 40, 40);
+
+        private readonly MasaServisi _masaServisi = new MasaServisi();
+        private readonly OturumServisi _oturumServisi = new OturumServisi();
+        private readonly UrunServisi _urunServisi = new UrunServisi();
+        private readonly MusteriServisi _musteriServisi = new MusteriServisi();
+
+        private List<Masa> _masalar = new List<Masa>();
+        private int? _seciliMasaId;
+        private Oturum? _aktifOturum;
+
+        public AnaForm()
+        {
+            InitializeComponent();
+            IkonlariAyarla();
+            LookupKolonlariniAyarla();
+        }
+
+        private void AnaForm_Load(object sender, EventArgs e)
+        {
+            TumunuYenile();
+            timerYenile.Start();
+        }
+
+        private void IkonlariAyarla()
+        {
+            btnYenile.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_refresh.svg");
+            btnMasalar.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/electronics_desktopwindows.svg");
+            btnUrunler.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/business objects/bo_product.svg");
+            btnMusteriler.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/business objects/bo_customer.svg");
+            btnRapor.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/business objects/bo_report.svg");
+            btnBaslat.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_addcircled.svg");
+            btnSiparisEkle.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/shopping_shoppingcart.svg");
+            btnSiparisSil.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_delete.svg");
+            btnKapat.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/security_stop.svg");
+            foreach (var buton in new[] { btnBaslat, btnSiparisEkle, btnSiparisSil, btnKapat })
+                buton.ImageOptions.SvgImageSize = new Size(16, 16);
+        }
+
+        private void LookupKolonlariniAyarla()
+        {
+            lookMusteri.Properties.DisplayMember = nameof(Musteri.AdSoyad);
+            lookMusteri.Properties.ValueMember = nameof(Musteri.Id);
+            lookMusteri.Properties.Columns.Add(new LookUpColumnInfo(nameof(Musteri.AdSoyad), "Ad Soyad"));
+            lookMusteri.Properties.Columns.Add(new LookUpColumnInfo(nameof(Musteri.Telefon), "Telefon"));
+            lookMusteri.Properties.AllowNullInput = DevExpress.Utils.DefaultBoolean.True;
+
+            lookUrun.Properties.DisplayMember = nameof(Urun.Ad);
+            lookUrun.Properties.ValueMember = nameof(Urun.Id);
+            lookUrun.Properties.Columns.Add(new LookUpColumnInfo(nameof(Urun.Ad), "Ürün"));
+            lookUrun.Properties.Columns.Add(new LookUpColumnInfo(nameof(Urun.Kategori), "Kategori"));
+            lookUrun.Properties.Columns.Add(new LookUpColumnInfo(nameof(Urun.Fiyat), "Fiyat") { FormatType = DevExpress.Utils.FormatType.Numeric, FormatString = "c2" });
+            lookUrun.Properties.Columns.Add(new LookUpColumnInfo(nameof(Urun.StokAdedi), "Stok"));
+            lookUrun.Properties.PopupWidth = 320;
+        }
+
+        // ---------------------------------------------------------------
+        // Veri yukleme
+        // ---------------------------------------------------------------
+
+        private void TumunuYenile()
+        {
+            Islem.Calistir(this, () =>
+            {
+                lookMusteri.Properties.DataSource = _musteriServisi.TumunuGetir();
+                lookUrun.Properties.DataSource = _urunServisi.TumunuGetir();
+                MasalariYukle();
+                DetayiGoster();
+            });
+        }
+
+        // Masa kartlarini (tile) veritabanindaki guncel durumla yeniden olusturur
+        private void MasalariYukle()
+        {
+            _masalar = _masaServisi.TumunuGetir();
+            var aktifOturumlar = _oturumServisi.AktifOturumlar().ToDictionary(o => o.MasaId);
+
+            var grupPc = new TileGroup { Text = "PC MASALARI" };
+            var grupPs = new TileGroup { Text = "PLAYSTATION MASALARI" };
+            TileItem? seciliKart = null;
+
+            tileMasalar.BeginUpdate();
+            tileMasalar.Groups.Clear();
+            foreach (Masa masa in _masalar)
+            {
+                aktifOturumlar.TryGetValue(masa.Id, out Oturum? oturum);
+                TileItem kart = KartOlustur(masa, oturum);
+
+                if (masa is PlayStationMasa)
+                    grupPs.Items.Add(kart);
+                else
+                    grupPc.Items.Add(kart);
+
+                if (masa.Id == _seciliMasaId)
+                    seciliKart = kart;
+            }
+            if (grupPc.Items.Count > 0) tileMasalar.Groups.Add(grupPc);
+            if (grupPs.Items.Count > 0) tileMasalar.Groups.Add(grupPs);
+            tileMasalar.EndUpdate();
+
+            if (seciliKart != null)
+                tileMasalar.SelectedItem = seciliKart;
+            else
+                _seciliMasaId = null; // secili masa silinmis olabilir
+
+            barDurum.Caption = $"Toplam {_masalar.Count} masa  •  Dolu: {aktifOturumlar.Count}  •  Boş: {_masalar.Count - aktifOturumlar.Count}";
+            barSaat.Caption = DateTime.Now.ToString("dd MMMM yyyy  HH:mm");
+        }
+
+        private static TileItem KartOlustur(Masa masa, Oturum? oturum)
+        {
+            bool dolu = oturum != null;
+            Color renk = dolu ? DoluRenk : BosRenk;
+
+            var kart = new TileItem
+            {
+                Tag = masa.Id,
+                ItemSize = TileItemSize.Wide
+            };
+            kart.AppearanceItem.Normal.BackColor = renk;
+            kart.AppearanceItem.Normal.BorderColor = renk;
+
+            var baslik = new TileItemElement
+            {
+                Text = masa.Ad,
+                TextAlignment = TileItemContentAlignment.TopLeft
+            };
+            baslik.Appearance.Normal.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            kart.Elements.Add(baslik);
+
+            kart.Elements.Add(new TileItemElement
+            {
+                Text = $"{masa.TurAdi}  •  {masa.SaatlikUcret:c0}/saat\n{masa.Ozellik}",
+                TextAlignment = TileItemContentAlignment.MiddleLeft
+            });
+
+            string durum = "BOŞ";
+            if (oturum != null)
+            {
+                // COK BICIMLILIK: Masa turune gore dogru ucret hesabi calisir
+                decimal ucret = masa.UcretHesapla(oturum.Sure) + oturum.Siparisler.Sum(s => s.Tutar);
+                durum = $"DOLU  •  {Gorunum.SureMetni(oturum.Sure)}  •  {ucret:c2}";
+            }
+
+            var durumElemani = new TileItemElement
+            {
+                Text = durum,
+                TextAlignment = TileItemContentAlignment.BottomLeft
+            };
+            durumElemani.Appearance.Normal.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            kart.Elements.Add(durumElemani);
+
+            return kart;
+        }
+
+        // Sagdaki panelde secili masanin oturum bilgisini gosterir
+        private void DetayiGoster()
+        {
+            Masa? masa = _masalar.FirstOrDefault(m => m.Id == _seciliMasaId);
+            _aktifOturum = masa == null ? null : _oturumServisi.AktifOturumGetir(masa.Id);
+            bool dolu = _aktifOturum != null;
+
+            lookMusteri.Enabled = masa != null && !dolu;
+            btnBaslat.Enabled = masa != null && !dolu;
+            lookUrun.Enabled = dolu;
+            spinAdet.Enabled = dolu;
+            btnSiparisEkle.Enabled = dolu;
+            btnSiparisSil.Enabled = dolu;
+            btnKapat.Enabled = dolu;
+
+            if (masa == null)
+            {
+                lblMasaBaslik.Text = "Masa seçin";
+                lblMasaBilgi.Text = "Soldaki kartlardan bir masaya tıklayın.";
+                lookMusteri.EditValue = null;
+            }
+            else
+            {
+                lblMasaBaslik.Text = $"{masa.Ad}  ({(dolu ? "Dolu" : "Boş")})";
+                lblMasaBilgi.Text = $"{masa.TurAdi}  •  {masa.SaatlikUcret:c2}/saat  •  {masa.Ozellik}";
+                lookMusteri.EditValue = _aktifOturum?.MusteriId;
+            }
+
+            if (_aktifOturum == null)
+            {
+                lblBaslangic.Text = "-";
+                lblSure.Text = "-";
+                lblMasaUcreti.Text = "-";
+                lblToplam.Text = "Toplam: -";
+                gridSiparis.DataSource = new List<SiparisSatiri>();
+                return;
+            }
+
+            lblBaslangic.Text = _aktifOturum.BaslangicZamani.ToString("dd.MM.yyyy HH:mm");
+            gridSiparis.DataSource = _aktifOturum.Siparisler.Select(s => new SiparisSatiri(s)).ToList();
+            UcretleriGuncelle();
+        }
+
+        // Gecen sure ve anlik ucret (zamanlayici ile periyodik guncellenir)
+        private void UcretleriGuncelle()
+        {
+            if (_aktifOturum == null)
+                return;
+
+            TimeSpan sure = _aktifOturum.Sure;
+            decimal masaUcreti = _aktifOturum.Masa.UcretHesapla(sure);
+            decimal siparisToplami = _aktifOturum.Siparisler.Sum(s => s.Tutar);
+
+            lblSure.Text = Gorunum.SureMetni(sure);
+            lblMasaUcreti.Text = $"{masaUcreti:c2}";
+            lblToplam.Text = $"Toplam: {masaUcreti + siparisToplami:c2}";
+        }
+
+        // ---------------------------------------------------------------
+        // Olaylar
+        // ---------------------------------------------------------------
+
+        private void tileMasalar_ItemClick(object sender, TileItemEventArgs e)
+        {
+            _seciliMasaId = (int)e.Item.Tag;
+            Islem.Calistir(this, DetayiGoster);
+        }
+
+        private void btnBaslat_Click(object sender, EventArgs e)
+        {
+            if (_seciliMasaId is not int masaId)
+                return;
+
+            int? musteriId = lookMusteri.EditValue is int id ? id : null;
+            if (Islem.Calistir(this, () => _oturumServisi.Baslat(masaId, musteriId)))
+                TumunuYenile();
+        }
+
+        private void btnSiparisEkle_Click(object sender, EventArgs e)
+        {
+            if (_aktifOturum == null)
+                return;
+
+            int oturumId = _aktifOturum.Id;
+            bool basarili = Islem.Calistir(this, () =>
+            {
+                if (lookUrun.EditValue is not int urunId)
+                    throw new IsKuraliException("Lütfen listeden bir ürün seçin.");
+
+                _oturumServisi.SiparisEkle(oturumId, urunId, (int)spinAdet.Value);
+            });
+
+            if (basarili)
+            {
+                spinAdet.Value = 1;
+                TumunuYenile(); // stok ve kart ucreti degisti
+            }
+        }
+
+        private void btnSiparisSil_Click(object sender, EventArgs e)
+        {
+            if (gridViewSiparis.GetFocusedRow() is not SiparisSatiri siparis)
+            {
+                Islem.Bilgi(this, "Silmek için listeden bir sipariş seçin.");
+                return;
+            }
+
+            if (!Islem.Onayla(this, $"{siparis.Adet} x {siparis.UrunAdi} siparişi silinsin mi?\nÜrün stoğa geri eklenecek."))
+                return;
+
+            if (Islem.Calistir(this, () => _oturumServisi.SiparisSil(siparis.Id)))
+                TumunuYenile();
+        }
+
+        private void btnKapat_Click(object sender, EventArgs e)
+        {
+            if (_aktifOturum == null)
+                return;
+
+            if (!Islem.Onayla(this, $"{_aktifOturum.Masa.Ad} masasının oturumu kapatılsın mı?"))
+                return;
+
+            int oturumId = _aktifOturum.Id;
+            Oturum? kapanan = null;
+            if (!Islem.Calistir(this, () => kapanan = _oturumServisi.Kapat(oturumId)))
+                return;
+
+            TumunuYenile();
+
+            if (kapanan != null)
+            {
+                decimal siparisToplami = kapanan.Siparisler.Sum(s => s.Tutar);
+                Islem.Bilgi(this,
+                    $"{kapanan.Masa.Ad} ({kapanan.Masa.TurAdi})\n\n" +
+                    $"Süre:\t\t{Gorunum.SureMetni(kapanan.Sure)}\n" +
+                    $"Masa ücreti:\t{kapanan.MasaUcreti:c2}\n" +
+                    $"Siparişler:\t{siparisToplami:c2}\n\n" +
+                    $"TOPLAM:\t\t{kapanan.ToplamUcret:c2}",
+                    "Hesap");
+            }
+        }
+
+        private void timerYenile_Tick(object sender, EventArgs e)
+        {
+            // Hata olursa zamanlayici her 30 saniyede mesaj kutusu acmasin diye sessizce gecilir
+            try
+            {
+                MasalariYukle();
+                UcretleriGuncelle();
+            }
+            catch
+            {
+            }
+        }
+
+        private void btnYenile_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            TumunuYenile();
+        }
+
+        private void btnMasalar_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            FormAc(new MasalarForm());
+        }
+
+        private void btnUrunler_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            FormAc(new UrunlerForm());
+        }
+
+        private void btnMusteriler_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            FormAc(new MusterilerForm());
+        }
+
+        private void btnRapor_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            FormAc(new GunlukRaporForm());
+        }
+
+        // Yonetim formlari kapandiktan sonra degisiklikler ana ekrana yansitilir
+        private void FormAc(XtraForm form)
+        {
+            using (form)
+            {
+                form.ShowDialog(this);
+            }
+            TumunuYenile();
+        }
+    }
+}

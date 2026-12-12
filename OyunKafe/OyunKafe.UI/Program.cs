@@ -1,4 +1,5 @@
-﻿using DevExpress.XtraEditors;
+﻿using System.Globalization;
+using DevExpress.XtraEditors;
 using OyunKafe.Business;
 
 namespace OyunKafe.UI
@@ -15,6 +16,13 @@ namespace OyunKafe.UI
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 
+            // Para birimi (₺) ve tarih bicimleri Turkce gosterilsin
+            var turkce = new CultureInfo("tr-TR");
+            CultureInfo.DefaultThreadCurrentCulture = turkce;
+            CultureInfo.DefaultThreadCurrentUICulture = turkce;
+            Thread.CurrentThread.CurrentCulture = turkce;
+            Thread.CurrentThread.CurrentUICulture = turkce;
+
             try
             {
                 VeritabaniServisi.Hazirla();
@@ -26,7 +34,7 @@ namespace OyunKafe.UI
                 return;
             }
 
-            Application.Run(new Form1());
+            Application.Run(new AnaForm());
         }
     }
 }
