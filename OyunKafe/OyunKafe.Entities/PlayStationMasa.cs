@@ -22,6 +22,8 @@
 
         public override string TurAdi => "PlayStation";
 
+        public override string Ozellik => $"{KonsolModeli} • {KolSayisi} kol";
+
         public override decimal UcretHesapla(TimeSpan sure)
         {
             decimal temelUcret = base.UcretHesapla(sure);

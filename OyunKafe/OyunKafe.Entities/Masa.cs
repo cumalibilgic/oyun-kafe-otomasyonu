@@ -24,6 +24,9 @@
 
         public abstract string TurAdi { get; }
 
+        // Her masa turu kendi ozelliklerini farkli sekilde ozetler (cok bicimlilik)
+        public abstract string Ozellik { get; }
+
         public virtual decimal UcretHesapla(TimeSpan sure)
         {
             decimal saat = (decimal)sure.TotalHours;
