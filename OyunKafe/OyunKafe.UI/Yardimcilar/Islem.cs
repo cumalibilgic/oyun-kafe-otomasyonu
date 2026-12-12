@@ -15,25 +15,51 @@ namespace OyunKafe.UI.Yardimcilar
                 islem();
                 return true;
             }
-            catch (IsKuraliException ex)
+            catch (Exception ex)
             {
-                // Is kurali ihlali: dolu masa, yetersiz stok vb.
-                XtraMessageBox.Show(sahip, ex.Message, "Uyarı",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                HatayiGoster(sahip, ex);
+                return false;
             }
-            catch (ArgumentException ex)
+        }
+
+        // Uzun suren (ornegin internet uzerinden yapay zeka) islemler icin asenkron surum.
+        // Islem beklenirken arayuz donmaz; hatalar senkron surumdeki gibi ele alinir.
+        public static async Task<bool> CalistirAsync(IWin32Window sahip, Func<Task> islem)
+        {
+            try
             {
-                // Entity property'lerindeki dogrulamalardan gelir (ornegin fiyat <= 0)
-                XtraMessageBox.Show(sahip, ex.Message, "Geçersiz Değer",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                await islem();
+                return true;
             }
             catch (Exception ex)
             {
-                XtraMessageBox.Show(sahip,
-                    "Beklenmeyen bir hata oluştu:\n" + ex.GetBaseException().Message,
-                    "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                HatayiGoster(sahip, ex);
+                return false;
             }
-            return false;
+        }
+
+        private static void HatayiGoster(IWin32Window sahip, Exception ex)
+        {
+            switch (ex)
+            {
+                case IsKuraliException:
+                    // Is kurali ihlali: dolu masa, yetersiz stok, eksik API anahtari vb.
+                    XtraMessageBox.Show(sahip, ex.Message, "Uyarı",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    break;
+
+                case ArgumentException:
+                    // Entity property'lerindeki dogrulamalardan gelir (ornegin fiyat <= 0)
+                    XtraMessageBox.Show(sahip, ex.Message, "Geçersiz Değer",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    break;
+
+                default:
+                    XtraMessageBox.Show(sahip,
+                        "Beklenmeyen bir hata oluştu:\n" + ex.GetBaseException().Message,
+                        "Hata", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    break;
+            }
         }
 
         public static bool Onayla(IWin32Window sahip, string mesaj)

@@ -1,9 +1,11 @@
-using DevExpress.Data;
+﻿using DevExpress.Data;
 using DevExpress.Utils;
 using DevExpress.XtraCharts;
 using DevExpress.XtraEditors;
 using DevExpress.XtraGrid.Columns;
 using OyunKafe.Business;
+using OyunKafe.Business.YapayZeka;
+using OyunKafe.Entities;
 using OyunKafe.UI.Modeller;
 using OyunKafe.UI.Yardimcilar;
 
@@ -13,6 +15,13 @@ namespace OyunKafe.UI
     public partial class GunlukRaporForm : XtraForm
     {
         private readonly OturumServisi _oturumServisi = new OturumServisi();
+        private readonly UrunServisi _urunServisi = new UrunServisi();
+
+        // Asistan sadece IYapayZekaServisi arayuzunu bilir; baska bir yapay zeka servisine
+        // gecmek icin burada farkli bir sinif vermek yeterli
+        private readonly RaporAsistani _asistan = new RaporAsistani(new GeminiServisi());
+
+        private List<Oturum> _oturumlar = new List<Oturum>();
 
         public GunlukRaporForm()
         {
@@ -22,6 +31,12 @@ namespace OyunKafe.UI
             btnGetir.ImageOptions.SvgImageSize = new Size(16, 16);
             btnExcel.ImageOptions.SvgImageSize = new Size(16, 16);
             chartGelir.Titles.Add(new ChartTitle { Text = "Masa Bazında Gelir (kapanan oturumlar)" });
+
+            btnOzetle.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/business_piechart.svg");
+            btnOzetle.ImageOptions.SvgImageSize = new Size(20, 20);
+            grpAsistan.Text = $"Yapay Zeka Asistanı ({_asistan.ServisAdi})";
+            if (!_asistan.HazirMi)
+                lblAsistanBilgi.Text = "API anahtarı tanımlı değil (README'ye bakın).";
         }
 
         private void GunlukRaporForm_Load(object sender, EventArgs e)
@@ -40,6 +55,8 @@ namespace OyunKafe.UI
             Islem.Calistir(this, () =>
             {
                 var oturumlar = _oturumServisi.GunlukOturumlar(dateGun.DateTime);
+                _oturumlar = oturumlar;
+                memoYanit.Text = string.Empty;
                 var satirlar = oturumlar.Select(o => new OturumSatiri(o)).ToList();
 
                 gridRapor.DataSource = satirlar;
@@ -52,7 +69,7 @@ namespace OyunKafe.UI
                 decimal siparisGeliri = kapananlar.Sum(o => o.Siparisler.Sum(s => s.Tutar));
                 int acik = oturumlar.Count - kapananlar.Count;
 
-                lblOzet.Text = $"Oturum: {oturumlar.Count} ({acik} açık)   •   Masa: {masaGeliri:c2}   •   " +
+                lblOzet.Text = $"Oturum: {oturumlar.Count} ({acik} açık)      Kapanan oturum geliri →  Masa: {masaGeliri:c2}   •   " +
                                $"Sipariş: {siparisGeliri:c2}   •   TOPLAM: {masaGeliri + siparisGeliri:c2}";
 
                 GrafigiCiz(kapananlar
@@ -86,6 +103,47 @@ namespace OyunKafe.UI
             seri.LabelsVisibility = DefaultBoolean.True;
             seri.Label.TextPattern = "{V:c0}";
             chartGelir.Series.Add(seri);
+        }
+
+        private async void btnOzetle_Click(object sender, EventArgs e)
+        {
+            await YapayZekayaSor(RaporAsistani.VarsayilanSoru);
+        }
+
+        private async void btnSor_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(memoSoru.Text))
+            {
+                Islem.Bilgi(this, "Lütfen önce bir soru yazın.");
+                memoSoru.Focus();
+                return;
+            }
+            await YapayZekayaSor(memoSoru.Text);
+        }
+
+        private async Task YapayZekayaSor(string soru)
+        {
+            AsistanMesgul(true);
+            memoYanit.Text = "Yapay zeka düşünüyor...";
+
+            string yanit = string.Empty;
+            bool basarili = await Islem.CalistirAsync(this, async () =>
+            {
+                List<Urun> urunler = _urunServisi.TumunuGetir();
+                yanit = await _asistan.SorAsync(dateGun.DateTime, _oturumlar, urunler, soru);
+            });
+
+            // MemoEdit satir sonu olarak \r\n bekler
+            memoYanit.Text = basarili ? yanit.ReplaceLineEndings("\r\n") : string.Empty;
+            AsistanMesgul(false);
+        }
+
+        private void AsistanMesgul(bool mesgul)
+        {
+            btnOzetle.Enabled = !mesgul;
+            btnSor.Enabled = !mesgul;
+            btnGetir.Enabled = !mesgul;
+            UseWaitCursor = mesgul;
         }
 
         private void btnExcel_Click(object sender, EventArgs e)
