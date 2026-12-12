@@ -1,0 +1,112 @@
+using DevExpress.Data;
+using DevExpress.Utils;
+using DevExpress.XtraCharts;
+using DevExpress.XtraEditors;
+using DevExpress.XtraGrid.Columns;
+using OyunKafe.Business;
+using OyunKafe.UI.Modeller;
+using OyunKafe.UI.Yardimcilar;
+
+namespace OyunKafe.UI
+{
+    // Secilen gune ait oturumlar, gelir ozeti, masa bazli gelir grafigi ve Excel cikti
+    public partial class GunlukRaporForm : XtraForm
+    {
+        private readonly OturumServisi _oturumServisi = new OturumServisi();
+
+        public GunlukRaporForm()
+        {
+            InitializeComponent();
+            btnGetir.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_refresh.svg");
+            btnExcel.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/export/exporttoxlsx.svg");
+            btnGetir.ImageOptions.SvgImageSize = new Size(16, 16);
+            btnExcel.ImageOptions.SvgImageSize = new Size(16, 16);
+            chartGelir.Titles.Add(new ChartTitle { Text = "Masa Bazında Gelir (kapanan oturumlar)" });
+        }
+
+        private void GunlukRaporForm_Load(object sender, EventArgs e)
+        {
+            dateGun.DateTime = DateTime.Today;
+            RaporuGetir();
+        }
+
+        private void btnGetir_Click(object sender, EventArgs e)
+        {
+            RaporuGetir();
+        }
+
+        private void RaporuGetir()
+        {
+            Islem.Calistir(this, () =>
+            {
+                var oturumlar = _oturumServisi.GunlukOturumlar(dateGun.DateTime);
+                var satirlar = oturumlar.Select(o => new OturumSatiri(o)).ToList();
+
+                gridRapor.DataSource = satirlar;
+                Gorunum.IzgarayiBicimle(gridViewRapor);
+                ToplamlariEkle();
+
+                // Gelir yalnizca kapanmis oturumlardan hesaplanir
+                var kapananlar = oturumlar.Where(o => !o.AktifMi).ToList();
+                decimal masaGeliri = kapananlar.Sum(o => o.MasaUcreti);
+                decimal siparisGeliri = kapananlar.Sum(o => o.Siparisler.Sum(s => s.Tutar));
+                int acik = oturumlar.Count - kapananlar.Count;
+
+                lblOzet.Text = $"Oturum: {oturumlar.Count} ({acik} açık)   •   Masa: {masaGeliri:c2}   •   " +
+                               $"Sipariş: {siparisGeliri:c2}   •   TOPLAM: {masaGeliri + siparisGeliri:c2}";
+
+                GrafigiCiz(kapananlar
+                    .GroupBy(o => o.Masa.Ad)
+                    .OrderBy(g => g.Key)
+                    .Select(g => (g.Key, g.Sum(o => o.ToplamUcret))));
+            });
+        }
+
+        private void ToplamlariEkle()
+        {
+            foreach (GridColumn kolon in gridViewRapor.Columns)
+            {
+                kolon.Summary.Clear();
+                if (kolon.ColumnType == typeof(decimal))
+                    kolon.Summary.Add(SummaryItemType.Sum, kolon.FieldName, "{0:c2}");
+            }
+
+            GridColumn? masaKolonu = gridViewRapor.Columns[nameof(OturumSatiri.Masa)];
+            masaKolonu?.Summary.Add(SummaryItemType.Count, masaKolonu.FieldName, "{0} oturum");
+        }
+
+        private void GrafigiCiz(IEnumerable<(string masa, decimal gelir)> veriler)
+        {
+            chartGelir.Series.Clear();
+
+            var seri = new Series("Gelir", ViewType.Bar);
+            foreach (var (masa, gelir) in veriler)
+                seri.Points.Add(new SeriesPoint(masa, gelir));
+
+            seri.LabelsVisibility = DefaultBoolean.True;
+            seri.Label.TextPattern = "{V:c0}";
+            chartGelir.Series.Add(seri);
+        }
+
+        private void btnExcel_Click(object sender, EventArgs e)
+        {
+            if (gridViewRapor.DataRowCount == 0)
+            {
+                Islem.Bilgi(this, "Aktarılacak kayıt yok.");
+                return;
+            }
+
+            using var dialog = new XtraSaveFileDialog
+            {
+                Filter = "Excel Dosyası (*.xlsx)|*.xlsx",
+                FileName = $"GunlukRapor_{dateGun.DateTime:yyyy-MM-dd}.xlsx"
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+
+            if (Islem.Calistir(this, () => gridViewRapor.ExportToXlsx(dialog.FileName)))
+                Islem.Bilgi(this, "Rapor kaydedildi:\n" + dialog.FileName);
+        }
+    }
+}
