@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using OyunKafe.Business;
 using OyunKafe.Entities;
 using OyunKafe.UI.Yardimcilar;
@@ -84,7 +84,7 @@ namespace OyunKafe.UI
 
             if (gridViewKayitlar.GetRow(e.RowHandle) is Urun urun && urun.StokAdedi <= KritikStok)
             {
-                e.Appearance.ForeColor = Color.Firebrick;
+                e.Appearance.ForeColor = Tema.Uyari;
                 e.Appearance.FontStyleDelta = FontStyle.Bold;
             }
         }

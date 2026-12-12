@@ -34,6 +34,7 @@ namespace OyunKafe.UI
 
             btnOzetle.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/business_piechart.svg");
             btnOzetle.ImageOptions.SvgImageSize = new Size(20, 20);
+            lblAsistanBilgi.Appearance.ForeColor = Tema.IkincilYazi;
             grpAsistan.Text = $"Yapay Zeka Asistanı ({_asistan.ServisAdi})";
             if (!_asistan.HazirMi)
                 lblAsistanBilgi.Text = "API anahtarı tanımlı değil (README'ye bakın).";
@@ -101,6 +102,7 @@ namespace OyunKafe.UI
                 seri.Points.Add(new SeriesPoint(masa, gelir));
 
             seri.LabelsVisibility = DefaultBoolean.True;
+            seri.View.Color = Tema.Vurgu;
             seri.Label.TextPattern = "{V:c0}";
             chartGelir.Series.Add(seri);
         }

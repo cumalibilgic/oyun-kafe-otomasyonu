@@ -1,4 +1,4 @@
-namespace OyunKafe.UI
+﻿namespace OyunKafe.UI
 {
     partial class AnaForm
     {
@@ -34,15 +34,12 @@ namespace OyunKafe.UI
             btnUrunler = new DevExpress.XtraBars.BarButtonItem();
             btnMusteriler = new DevExpress.XtraBars.BarButtonItem();
             btnRapor = new DevExpress.XtraBars.BarButtonItem();
-            skinDropDownButtonItem1 = new DevExpress.XtraBars.SkinDropDownButtonItem();
-            skinPaletteRibbonGalleryBarItem1 = new DevExpress.XtraBars.SkinPaletteRibbonGalleryBarItem();
             barDurum = new DevExpress.XtraBars.BarStaticItem();
             barSaat = new DevExpress.XtraBars.BarStaticItem();
             ribbonPageAna = new DevExpress.XtraBars.Ribbon.RibbonPage();
             rpgMasalar = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             rpgYonetim = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             rpgRapor = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
-            rpgGorunum = new DevExpress.XtraBars.Ribbon.RibbonPageGroup();
             ribbonStatusBar1 = new DevExpress.XtraBars.Ribbon.RibbonStatusBar();
             tileMasalar = new DevExpress.XtraEditors.TileControl();
             grpOturum = new DevExpress.XtraEditors.GroupControl();
@@ -84,7 +81,7 @@ namespace OyunKafe.UI
             // ribbonControl1
             //
             ribbonControl1.ExpandCollapseItem.Id = 0;
-            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, btnYenile, btnMasalar, btnUrunler, btnMusteriler, btnRapor, skinDropDownButtonItem1, skinPaletteRibbonGalleryBarItem1, barDurum, barSaat });
+            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, btnYenile, btnMasalar, btnUrunler, btnMusteriler, btnRapor, barDurum, barSaat });
             ribbonControl1.Location = new Point(0, 0);
             ribbonControl1.MaxItemId = 10;
             ribbonControl1.Name = "ribbonControl1";
@@ -134,17 +131,6 @@ namespace OyunKafe.UI
             btnRapor.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
             btnRapor.ItemClick += btnRapor_ItemClick;
             //
-            // skinDropDownButtonItem1
-            //
-            skinDropDownButtonItem1.Id = 6;
-            skinDropDownButtonItem1.Name = "skinDropDownButtonItem1";
-            //
-            // skinPaletteRibbonGalleryBarItem1
-            //
-            skinPaletteRibbonGalleryBarItem1.Caption = "Renk Paleti";
-            skinPaletteRibbonGalleryBarItem1.Id = 7;
-            skinPaletteRibbonGalleryBarItem1.Name = "skinPaletteRibbonGalleryBarItem1";
-            //
             // barDurum
             //
             barDurum.Caption = "Masalar yükleniyor...";
@@ -160,7 +146,7 @@ namespace OyunKafe.UI
             //
             // ribbonPageAna
             //
-            ribbonPageAna.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { rpgMasalar, rpgYonetim, rpgRapor, rpgGorunum });
+            ribbonPageAna.Groups.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPageGroup[] { rpgMasalar, rpgYonetim, rpgRapor });
             ribbonPageAna.Name = "ribbonPageAna";
             ribbonPageAna.Text = "Ana Sayfa";
             //
@@ -183,13 +169,6 @@ namespace OyunKafe.UI
             rpgRapor.ItemLinks.Add(btnRapor);
             rpgRapor.Name = "rpgRapor";
             rpgRapor.Text = "Rapor";
-            //
-            // rpgGorunum
-            //
-            rpgGorunum.ItemLinks.Add(skinDropDownButtonItem1);
-            rpgGorunum.ItemLinks.Add(skinPaletteRibbonGalleryBarItem1);
-            rpgGorunum.Name = "rpgGorunum";
-            rpgGorunum.Text = "Görünüm";
             //
             // ribbonStatusBar1
             //
@@ -503,14 +482,11 @@ namespace OyunKafe.UI
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup rpgMasalar;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup rpgYonetim;
         private DevExpress.XtraBars.Ribbon.RibbonPageGroup rpgRapor;
-        private DevExpress.XtraBars.Ribbon.RibbonPageGroup rpgGorunum;
         private DevExpress.XtraBars.BarButtonItem btnYenile;
         private DevExpress.XtraBars.BarButtonItem btnMasalar;
         private DevExpress.XtraBars.BarButtonItem btnUrunler;
         private DevExpress.XtraBars.BarButtonItem btnMusteriler;
         private DevExpress.XtraBars.BarButtonItem btnRapor;
-        private DevExpress.XtraBars.SkinDropDownButtonItem skinDropDownButtonItem1;
-        private DevExpress.XtraBars.SkinPaletteRibbonGalleryBarItem skinPaletteRibbonGalleryBarItem1;
         private DevExpress.XtraBars.BarStaticItem barDurum;
         private DevExpress.XtraBars.BarStaticItem barSaat;
         private DevExpress.XtraBars.Ribbon.RibbonStatusBar ribbonStatusBar1;

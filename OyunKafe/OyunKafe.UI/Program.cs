@@ -15,6 +15,7 @@ namespace OyunKafe.UI
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+            Yardimcilar.Tema.Uygula();
 
             // Para birimi (₺) ve tarih bicimleri Turkce gosterilsin
             var turkce = new CultureInfo("tr-TR");

@@ -1,4 +1,4 @@
-using DevExpress.XtraBars.Ribbon;
+﻿using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
 using DevExpress.XtraEditors.Controls;
 using OyunKafe.Business;
@@ -10,9 +10,6 @@ namespace OyunKafe.UI
 {
     public partial class AnaForm : RibbonForm
     {
-        private static readonly Color BosRenk = Color.FromArgb(46, 125, 50);
-        private static readonly Color DoluRenk = Color.FromArgb(198, 40, 40);
-
         private readonly MasaServisi _masaServisi = new MasaServisi();
         private readonly OturumServisi _oturumServisi = new OturumServisi();
         private readonly UrunServisi _urunServisi = new UrunServisi();
@@ -26,6 +23,8 @@ namespace OyunKafe.UI
         {
             InitializeComponent();
             IkonlariAyarla();
+            tileMasalar.SelectionColor = Tema.Vurgu;
+            tileMasalar.AppearanceGroupText.ForeColor = Tema.IkincilYazi;
             LookupKolonlariniAyarla();
         }
 
@@ -123,7 +122,7 @@ namespace OyunKafe.UI
         private static TileItem KartOlustur(Masa masa, Oturum? oturum)
         {
             bool dolu = oturum != null;
-            Color renk = dolu ? DoluRenk : BosRenk;
+            Color renk = dolu ? Tema.DoluKart : Tema.BosKart;
 
             var kart = new TileItem
             {
@@ -132,6 +131,7 @@ namespace OyunKafe.UI
             };
             kart.AppearanceItem.Normal.BackColor = renk;
             kart.AppearanceItem.Normal.BorderColor = renk;
+            kart.AppearanceItem.Normal.ForeColor = Tema.KartYazi;
 
             var baslik = new TileItemElement
             {
