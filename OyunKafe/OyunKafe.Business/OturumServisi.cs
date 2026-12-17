@@ -126,8 +126,9 @@ namespace OyunKafe.Business
             context.SaveChanges();
         }
 
-        // Oturumu kapatir, ucreti hesaplar ve masayi bosaltir
-        public Oturum Kapat(int oturumId)
+        // Oturumu kapatir, ucreti hesaplar ve masayi bosaltir.
+        // "an" verilirse hesap o ana gore kesilir (hesap penceresinde gosterilen tutar degismesin diye)
+        public Oturum Kapat(int oturumId, OdemeTuru odeme, DateTime? an = null)
         {
             using var context = new OyunKafeContext();
             var oturum = context.Oturumlar
@@ -139,9 +140,13 @@ namespace OyunKafe.Business
             if (!oturum.AktifMi)
                 throw new IsKuraliException("Bu oturum zaten kapatılmış.");
 
-            DateTime simdi = DateTime.Now;
-            oturum.MasaUcreti = oturum.MasaUcretiHesapla(simdi);
-            oturum.BitisZamani = simdi;
+            DateTime bitis = an ?? DateTime.Now;
+            if (bitis > DateTime.Now || bitis < (oturum.MasayaGecisZamani ?? oturum.BaslangicZamani))
+                throw new IsKuraliException("Oturumun bitiş zamanı geçersiz.");
+
+            oturum.MasaUcreti = oturum.MasaUcretiHesapla(bitis);
+            oturum.BitisZamani = bitis;
+            oturum.Odeme = odeme;
 
             oturum.Masa.DoluMu = false;
             context.SaveChanges();

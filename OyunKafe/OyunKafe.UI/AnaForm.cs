@@ -326,27 +326,14 @@ namespace OyunKafe.UI
             if (_aktifOturum == null)
                 return;
 
-            if (!Islem.Onayla(this, $"{_aktifOturum.Masa.Ad} masasının oturumu kapatılsın mı?"))
-                return;
-
+            DateTime an = DateTime.Now;
             int oturumId = _aktifOturum.Id;
-            Oturum? kapanan = null;
-            if (!Islem.Calistir(this, () => kapanan = _oturumServisi.Kapat(oturumId)))
+            using var form = new HesapForm(_aktifOturum, an);
+            if (form.ShowDialog(this) != DialogResult.OK)
                 return;
 
+            Islem.Calistir(this, () => _oturumServisi.Kapat(oturumId, form.Odeme, an));
             TumunuYenile();
-
-            if (kapanan != null)
-            {
-                decimal siparisToplami = kapanan.Siparisler.Sum(s => s.Tutar);
-                Islem.Bilgi(this,
-                    $"{kapanan.Masa.Ad} ({kapanan.Masa.TurAdi})\n\n" +
-                    $"Süre:\t\t{Gorunum.SureMetni(kapanan.Sure)}\n" +
-                    $"Masa ücreti:\t{kapanan.MasaUcreti:c2}\n" +
-                    $"Siparişler:\t{siparisToplami:c2}\n\n" +
-                    $"TOPLAM:\t\t{kapanan.ToplamUcret:c2}",
-                    "Hesap");
-            }
         }
 
         private void timerYenile_Tick(object sender, EventArgs e)

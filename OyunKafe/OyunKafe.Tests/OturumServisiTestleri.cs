@@ -54,14 +54,14 @@ namespace OyunKafe.Tests
                 context.SaveChanges();
             }
 
-            Oturum kapanan = _servis.Kapat(oturumId);
+            Oturum kapanan = _servis.Kapat(oturumId, OdemeTuru.Nakit);
 
             // 2 saat x 40 TL; testin kendi suresi icin kucuk bir pay birakilir
             Assert.InRange(kapanan.MasaUcreti, 80m, 80.5m);
             Assert.Equal(kapanan.MasaUcreti + 70m, kapanan.ToplamUcret);
             Assert.Null(_servis.AktifOturumGetir(Pc1));
             Assert.False(new MasaServisi().TumunuGetir().Single(m => m.Id == Pc1).DoluMu);
-            Assert.Throws<IsKuraliException>(() => _servis.Kapat(oturumId));
+            Assert.Throws<IsKuraliException>(() => _servis.Kapat(oturumId, OdemeTuru.Nakit));
             Assert.Throws<IsKuraliException>(() => _servis.SiparisEkle(oturumId, Kola, 1));
         }
 
@@ -92,8 +92,34 @@ namespace OyunKafe.Tests
             Assert.Throws<IsKuraliException>(() => _servis.MasaDegistir(oturumId, Ps1));
             Assert.Throws<IsKuraliException>(() => _servis.MasaDegistir(oturumId, Pc1));
 
-            _servis.Kapat(oturumId);
+            _servis.Kapat(oturumId, OdemeTuru.Nakit);
             Assert.Throws<IsKuraliException>(() => _servis.MasaDegistir(oturumId, 2));
+        }
+
+        [Fact]
+        public void Kapat_OdemeTurunuVeGosterilenTutariKaydeder()
+        {
+            int oturumId = _servis.Baslat(Pc1).Id;
+            Oturum acik = _servis.AktifOturumGetir(Pc1)!;
+            DateTime an = DateTime.Now;
+
+            _servis.Kapat(oturumId, OdemeTuru.Kart, an);
+
+            Oturum kayit = _servis.GunlukOturumlar(acik.BaslangicZamani).Single();
+            Assert.Equal(OdemeTuru.Kart, kayit.Odeme);
+            Assert.Equal(an, kayit.BitisZamani);
+            Assert.Equal(acik.MasaUcretiHesapla(an), kayit.MasaUcreti);
+        }
+
+        [Fact]
+        public void Kapat_GecersizBitisZamaniniReddeder()
+        {
+            int oturumId = _servis.Baslat(Pc1).Id;
+            Assert.Throws<IsKuraliException>(() =>
+                _servis.Kapat(oturumId, OdemeTuru.Nakit, DateTime.Now.AddHours(1)));
+            Assert.Throws<IsKuraliException>(() =>
+                _servis.Kapat(oturumId, OdemeTuru.Nakit, DateTime.Now.AddHours(-1)));
+            Assert.NotNull(_servis.AktifOturumGetir(Pc1));
         }
 
         [Fact]

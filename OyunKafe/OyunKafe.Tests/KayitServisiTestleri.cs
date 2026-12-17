@@ -35,7 +35,7 @@ namespace OyunKafe.Tests
 
             int oturumId = oturumlar.Baslat(1).Id;
             Assert.Throws<IsKuraliException>(() => masalar.Sil(1));
-            oturumlar.Kapat(oturumId);
+            oturumlar.Kapat(oturumId, OdemeTuru.Nakit);
             Assert.Throws<IsKuraliException>(() => masalar.Sil(1));
 
             masalar.Sil(2);
