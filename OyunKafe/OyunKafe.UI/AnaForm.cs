@@ -46,8 +46,9 @@ namespace OyunKafe.UI
             btnBaslat.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_addcircled.svg");
             btnSiparisEkle.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/shopping_shoppingcart.svg");
             btnSiparisSil.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_delete.svg");
+            btnMasaDegistir.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_arrow3right.svg");
             btnKapat.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/security_stop.svg");
-            foreach (var buton in new[] { btnBaslat, btnSiparisEkle, btnSiparisSil, btnKapat })
+            foreach (var buton in new[] { btnBaslat, btnSiparisEkle, btnSiparisSil, btnMasaDegistir, btnKapat })
                 buton.ImageOptions.SvgImageSize = new Size(16, 16);
         }
 
@@ -195,6 +196,7 @@ namespace OyunKafe.UI
             spinAdet.Enabled = dolu;
             btnSiparisEkle.Enabled = dolu;
             btnSiparisSil.Enabled = dolu;
+            btnMasaDegistir.Enabled = dolu;
             btnKapat.Enabled = dolu;
 
             if (masa == null)
@@ -295,6 +297,28 @@ namespace OyunKafe.UI
 
             if (Islem.Calistir(this, () => _oturumServisi.SiparisSil(siparis.Id)))
                 TumunuYenile();
+        }
+
+        private void btnMasaDegistir_Click(object sender, EventArgs e)
+        {
+            if (_aktifOturum == null)
+                return;
+
+            List<Masa> bosMasalar = _masalar.Where(m => !m.DoluMu).ToList();
+            if (bosMasalar.Count == 0)
+            {
+                Islem.Bilgi(this, "Oturumun taşınabileceği boş masa yok.");
+                return;
+            }
+
+            using var form = new MasaSecForm(_aktifOturum.Masa, bosMasalar);
+            if (form.ShowDialog(this) != DialogResult.OK || form.SecilenMasa is not Masa hedef)
+                return;
+
+            int oturumId = _aktifOturum.Id;
+            if (Islem.Calistir(this, () => _oturumServisi.MasaDegistir(oturumId, hedef.Id)))
+                _seciliMasaId = hedef.Id; // oturum yeni masasinda secili kalsin
+            TumunuYenile();
         }
 
         private void btnKapat_Click(object sender, EventArgs e)

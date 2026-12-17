@@ -46,6 +46,7 @@
             btnKapat = new DevExpress.XtraEditors.SimpleButton();
             lblToplam = new DevExpress.XtraEditors.LabelControl();
             btnSiparisSil = new DevExpress.XtraEditors.SimpleButton();
+            btnMasaDegistir = new DevExpress.XtraEditors.SimpleButton();
             gridSiparis = new DevExpress.XtraGrid.GridControl();
             gridViewSiparis = new DevExpress.XtraGrid.Views.Grid.GridView();
             colUrun = new DevExpress.XtraGrid.Columns.GridColumn();
@@ -196,6 +197,7 @@
             //
             grpOturum.Controls.Add(btnKapat);
             grpOturum.Controls.Add(lblToplam);
+            grpOturum.Controls.Add(btnMasaDegistir);
             grpOturum.Controls.Add(btnSiparisSil);
             grpOturum.Controls.Add(gridSiparis);
             grpOturum.Controls.Add(btnSiparisEkle);
@@ -417,6 +419,16 @@
             btnSiparisSil.Text = "Seçili Siparişi Sil";
             btnSiparisSil.Click += btnSiparisSil_Click;
             //
+            // btnMasaDegistir
+            //
+            btnMasaDegistir.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnMasaDegistir.Location = new Point(246, 424);
+            btnMasaDegistir.Name = "btnMasaDegistir";
+            btnMasaDegistir.Size = new Size(140, 24);
+            btnMasaDegistir.TabIndex = 19;
+            btnMasaDegistir.Text = "Masa Değiştir";
+            btnMasaDegistir.Click += btnMasaDegistir_Click;
+            //
             // lblToplam
             //
             lblToplam.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
@@ -514,6 +526,7 @@
         private DevExpress.XtraGrid.Columns.GridColumn colBirimFiyat;
         private DevExpress.XtraGrid.Columns.GridColumn colTutar;
         private DevExpress.XtraEditors.SimpleButton btnSiparisSil;
+        private DevExpress.XtraEditors.SimpleButton btnMasaDegistir;
         private DevExpress.XtraEditors.LabelControl lblToplam;
         private DevExpress.XtraEditors.SimpleButton btnKapat;
         private System.Windows.Forms.Timer timerYenile;
