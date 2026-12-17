@@ -21,6 +21,9 @@
 
         public TimeSpan Sure => (BitisZamani ?? DateTime.Now) - BaslangicZamani;
 
+        // Acik oturumda su ana kadar islenen ucret, kapanmis oturumda kesinlesen ucret
+        public decimal GuncelMasaUcreti => AktifMi ? Masa.UcretHesapla(Sure) : MasaUcreti;
+
         public decimal ToplamUcret => MasaUcreti + Siparisler.Sum(s => s.Tutar);
     }
 }

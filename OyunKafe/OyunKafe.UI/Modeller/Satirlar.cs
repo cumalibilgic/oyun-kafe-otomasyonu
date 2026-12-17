@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using OyunKafe.Entities;
 
 namespace OyunKafe.UI.Modeller
@@ -55,9 +55,9 @@ namespace OyunKafe.UI.Modeller
             Baslangic = oturum.BaslangicZamani;
             Bitis = oturum.BitisZamani;
             Sure = Yardimcilar.Gorunum.SureMetni(oturum.Sure);
-            MasaUcreti = oturum.MasaUcreti;
+            MasaUcreti = oturum.GuncelMasaUcreti;
             SiparisTutari = oturum.Siparisler.Sum(s => s.Tutar);
-            Toplam = oturum.ToplamUcret;
+            Toplam = MasaUcreti + SiparisTutari;
             Durum = oturum.AktifMi ? "Devam ediyor" : "Kapandı";
         }
 

@@ -57,7 +57,6 @@ namespace OyunKafe.Business.YapayZeka
                 string bitis = o.BitisZamani?.ToString("HH:mm") ?? "devam ediyor";
                 // Gizlilik: musterinin adi ve telefonu disariya gonderilmez
                 string musteri = o.Musteri != null ? "kayıtlı" : "misafir";
-                decimal masaUcreti = o.AktifMi ? o.Masa.UcretHesapla(o.Sure) : o.MasaUcreti;
                 string siparisler = o.Siparisler.Count == 0
                     ? "yok"
                     : string.Join(", ", o.Siparisler.Select(s => $"{s.Adet} {s.Urun.Ad} ({Para(s.Tutar)})"));
@@ -65,7 +64,7 @@ namespace OyunKafe.Business.YapayZeka
                 sb.AppendLine(
                     $"- {o.Masa.Ad} ({o.Masa.TurAdi}), müşteri: {musteri}, " +
                     $"{o.BaslangicZamani:HH:mm}-{bitis}, süre: {(int)o.Sure.TotalMinutes} dk, " +
-                    $"masa ücreti: {Para(masaUcreti)}, siparişler: {siparisler}");
+                    $"masa ücreti: {Para(o.GuncelMasaUcreti)}, siparişler: {siparisler}");
             }
 
             var kapananlar = oturumlar.Where(o => !o.AktifMi).ToList();
