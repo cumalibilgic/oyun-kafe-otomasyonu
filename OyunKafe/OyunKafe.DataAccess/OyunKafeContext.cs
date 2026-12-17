@@ -56,6 +56,9 @@ namespace OyunKafe.DataAccess
             {
                 oturum.ToTable("Oturumlar");
 
+                // Veritabaninda 0/1 yerine "Nakit"/"Kart" olarak saklanir
+                oturum.Property(o => o.Odeme).HasConversion<string>().HasMaxLength(10);
+
                 // Bir masanin bircok oturumu olabilir; oturumu olan masa silinemez
                 oturum.HasOne(o => o.Masa)
                       .WithMany()

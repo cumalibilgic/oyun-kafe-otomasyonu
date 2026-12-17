@@ -15,6 +15,9 @@
 
         public decimal MasaUcreti { get; set; }
 
+        // Acik oturumlarda ve odeme turu eklenmeden once kapananlarda null
+        public OdemeTuru? Odeme { get; set; }
+
         // Masa transferi: onceki masalarda biriken ucret ve simdiki masaya gecis zamani (tasinmadiysa null)
         public decimal DevredenUcret { get; private set; }
         public DateTime? MasayaGecisZamani { get; private set; }

@@ -115,6 +115,10 @@ namespace OyunKafe.DataAccess.Migrations
                     b.Property<int?>("MusteriId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Odeme")
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MasaId");
