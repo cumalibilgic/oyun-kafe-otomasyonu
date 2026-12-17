@@ -71,13 +71,28 @@ namespace OyunKafe.UI
                 int acik = oturumlar.Count - kapananlar.Count;
 
                 lblOzet.Text = $"Oturum: {oturumlar.Count} ({acik} açık)      Kapanan oturum geliri →  Masa: {masaGeliri:c2}   •   " +
-                               $"Sipariş: {siparisGeliri:c2}   •   TOPLAM: {masaGeliri + siparisGeliri:c2}";
+                               $"Sipariş: {siparisGeliri:c2}   •   TOPLAM: {masaGeliri + siparisGeliri:c2}\n" +
+                               $"Ödeme dağılımı →  {OdemeDagilimi(kapananlar)}";
 
                 GrafigiCiz(kapananlar
                     .GroupBy(o => o.Masa.Ad)
                     .OrderBy(g => g.Key)
                     .Select(g => (g.Key, g.Sum(o => o.ToplamUcret))));
             });
+        }
+
+        private static string OdemeDagilimi(List<Oturum> kapananlar)
+        {
+            var parcalar = Enum.GetValues<OdemeTuru>()
+                .Select(tur => $"{tur}: {kapananlar.Where(o => o.Odeme == tur).Sum(o => o.ToplamUcret):c2}")
+                .ToList();
+
+            // Odeme turu eklenmeden once kapanan oturumlar
+            decimal belirsiz = kapananlar.Where(o => o.Odeme == null).Sum(o => o.ToplamUcret);
+            if (belirsiz > 0)
+                parcalar.Add($"Belirtilmemiş: {belirsiz:c2}");
+
+            return string.Join("   •   ", parcalar);
         }
 
         private void ToplamlariEkle()

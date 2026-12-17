@@ -109,7 +109,7 @@
             //
             lblOzet.Appearance.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             lblOzet.Appearance.Options.UseFont = true;
-            lblOzet.Location = new Point(440, 17);
+            lblOzet.Location = new Point(440, 8);
             lblOzet.Name = "lblOzet";
             lblOzet.Size = new Size(9, 17);
             lblOzet.TabIndex = 4;

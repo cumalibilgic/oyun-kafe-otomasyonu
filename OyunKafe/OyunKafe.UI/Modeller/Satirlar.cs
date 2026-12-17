@@ -58,6 +58,7 @@ namespace OyunKafe.UI.Modeller
             MasaUcreti = oturum.GuncelMasaUcreti;
             SiparisTutari = oturum.Siparisler.Sum(s => s.Tutar);
             Toplam = MasaUcreti + SiparisTutari;
+            Odeme = oturum.Odeme?.ToString() ?? "-";
             Durum = oturum.AktifMi ? "Devam ediyor" : "Kapandı";
         }
 
@@ -71,6 +72,7 @@ namespace OyunKafe.UI.Modeller
         [DisplayName("Masa Ücreti")] public decimal MasaUcreti { get; }
         [DisplayName("Sipariş")] public decimal SiparisTutari { get; }
         [DisplayName("Toplam")] public decimal Toplam { get; }
+        [DisplayName("Ödeme")] public string Odeme { get; }
         [DisplayName("Durum")] public string Durum { get; }
     }
 }
