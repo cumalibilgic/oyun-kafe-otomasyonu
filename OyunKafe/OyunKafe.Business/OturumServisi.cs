@@ -102,6 +102,30 @@ namespace OyunKafe.Business
             context.SaveChanges();
         }
 
+        // Acik oturumu siparisleriyle birlikte bos bir masaya tasir
+        public void MasaDegistir(int oturumId, int yeniMasaId)
+        {
+            using var context = new OyunKafeContext();
+            var oturum = context.Oturumlar
+                .Include(o => o.Masa)
+                .FirstOrDefault(o => o.Id == oturumId)
+                ?? throw new IsKuraliException("Oturum bulunamadı.");
+
+            if (!oturum.AktifMi)
+                throw new IsKuraliException("Kapanmış bir oturum taşınamaz.");
+
+            var yeniMasa = context.Masalar.Find(yeniMasaId)
+                ?? throw new IsKuraliException("Masa bulunamadı.");
+
+            if (yeniMasa.DoluMu)
+                throw new IsKuraliException($"{yeniMasa.Ad} dolu. Oturum yalnızca boş bir masaya taşınabilir.");
+
+            oturum.Masa.DoluMu = false;
+            yeniMasa.DoluMu = true;
+            oturum.MasaDegistir(yeniMasa, DateTime.Now);
+            context.SaveChanges();
+        }
+
         // Oturumu kapatir, ucreti hesaplar ve masayi bosaltir
         public Oturum Kapat(int oturumId)
         {
@@ -115,10 +139,9 @@ namespace OyunKafe.Business
             if (!oturum.AktifMi)
                 throw new IsKuraliException("Bu oturum zaten kapatılmış.");
 
-            oturum.BitisZamani = DateTime.Now;
-
-            // COK BICIMLILIK: Masa PC ise normal hesap, PlayStation ise ek kollu hesap calisir
-            oturum.MasaUcreti = oturum.Masa.UcretHesapla(oturum.Sure);
+            DateTime simdi = DateTime.Now;
+            oturum.MasaUcreti = oturum.MasaUcretiHesapla(simdi);
+            oturum.BitisZamani = simdi;
 
             oturum.Masa.DoluMu = false;
             context.SaveChanges();

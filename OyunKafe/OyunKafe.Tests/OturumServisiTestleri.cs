@@ -7,6 +7,7 @@ namespace OyunKafe.Tests
     public class OturumServisiTestleri : VeritabaniTesti
     {
         private const int Pc1 = 1;
+        private const int Ps1 = 5;
         private const int Kola = 3; // fiyat 35, stok 60
 
         private readonly OturumServisi _servis = new OturumServisi();
@@ -62,6 +63,37 @@ namespace OyunKafe.Tests
             Assert.False(new MasaServisi().TumunuGetir().Single(m => m.Id == Pc1).DoluMu);
             Assert.Throws<IsKuraliException>(() => _servis.Kapat(oturumId));
             Assert.Throws<IsKuraliException>(() => _servis.SiparisEkle(oturumId, Kola, 1));
+        }
+
+        [Fact]
+        public void MasaDegistir_OturumuSiparisleriyleTasir()
+        {
+            int oturumId = _servis.Baslat(Pc1).Id;
+            _servis.SiparisEkle(oturumId, Kola, 2);
+
+            _servis.MasaDegistir(oturumId, Ps1);
+
+            Assert.Null(_servis.AktifOturumGetir(Pc1));
+            Oturum tasinan = _servis.AktifOturumGetir(Ps1)!;
+            Assert.Equal(oturumId, tasinan.Id);
+            Assert.NotNull(tasinan.MasayaGecisZamani);
+            Assert.Equal(2, tasinan.Siparisler.Single().Adet);
+
+            var masalar = new MasaServisi().TumunuGetir();
+            Assert.False(masalar.Single(m => m.Id == Pc1).DoluMu);
+            Assert.True(masalar.Single(m => m.Id == Ps1).DoluMu);
+        }
+
+        [Fact]
+        public void MasaDegistir_DoluMasayaVeyaKapaliOturumdaCalismaz()
+        {
+            int oturumId = _servis.Baslat(Pc1).Id;
+            _servis.Baslat(Ps1);
+            Assert.Throws<IsKuraliException>(() => _servis.MasaDegistir(oturumId, Ps1));
+            Assert.Throws<IsKuraliException>(() => _servis.MasaDegistir(oturumId, Pc1));
+
+            _servis.Kapat(oturumId);
+            Assert.Throws<IsKuraliException>(() => _servis.MasaDegistir(oturumId, 2));
         }
 
         [Fact]
