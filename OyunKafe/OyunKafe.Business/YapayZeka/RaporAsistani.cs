@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using OyunKafe.Entities;
 
@@ -55,7 +55,8 @@ namespace OyunKafe.Business.YapayZeka
             foreach (Oturum o in oturumlar)
             {
                 string bitis = o.BitisZamani?.ToString("HH:mm") ?? "devam ediyor";
-                string musteri = o.Musteri?.AdSoyad ?? "misafir";
+                // Gizlilik: musterinin adi ve telefonu disariya gonderilmez
+                string musteri = o.Musteri != null ? "kayıtlı" : "misafir";
                 decimal masaUcreti = o.AktifMi ? o.Masa.UcretHesapla(o.Sure) : o.MasaUcreti;
                 string siparisler = o.Siparisler.Count == 0
                     ? "yok"
