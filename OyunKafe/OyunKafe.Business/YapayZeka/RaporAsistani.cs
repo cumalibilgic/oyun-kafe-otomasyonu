@@ -72,6 +72,8 @@ namespace OyunKafe.Business.YapayZeka
             sb.AppendLine($"KAPANAN OTURUM GELİRİ: masa {Para(kapananlar.Sum(o => o.MasaUcreti))}, " +
                           $"sipariş {Para(kapananlar.Sum(o => o.Siparisler.Sum(s => s.Tutar)))}, " +
                           $"toplam {Para(kapananlar.Sum(o => o.ToplamUcret))}");
+            foreach (OdemeTuru tur in Enum.GetValues<OdemeTuru>())
+                sb.AppendLine($"{tur.ToString().ToUpper(Turkce)} ÖDEME: {Para(kapananlar.Where(o => o.Odeme == tur).Sum(o => o.ToplamUcret))}");
             sb.AppendLine($"AÇIK OTURUM SAYISI: {oturumlar.Count - kapananlar.Count}");
 
             sb.AppendLine();

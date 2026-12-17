@@ -30,7 +30,8 @@ namespace OyunKafe.Tests
                 Musteri = new Musteri { AdSoyad = "Ahmet Yılmaz", Telefon = "0555 111 22 33" },
                 BaslangicZamani = new DateTime(2026, 12, 1, 10, 0, 0),
                 BitisZamani = new DateTime(2026, 12, 1, 12, 0, 0),
-                MasaUcreti = 80
+                MasaUcreti = 80,
+                Odeme = OdemeTuru.Kart
             };
 
             await new RaporAsistani(servis).SorAsync(
@@ -38,6 +39,7 @@ namespace OyunKafe.Tests
 
             Assert.Contains("PC-1", servis.SonMesaj);
             Assert.Contains("80,00 TL", servis.SonMesaj);
+            Assert.Contains("KART ÖDEME: 80,00 TL", servis.SonMesaj);
             Assert.Contains("Nasıl geçti?", servis.SonMesaj);
             Assert.DoesNotContain("Ahmet", servis.SonMesaj);
             Assert.DoesNotContain("0555", servis.SonMesaj);
