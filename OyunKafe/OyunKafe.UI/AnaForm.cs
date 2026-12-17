@@ -10,6 +10,8 @@ namespace OyunKafe.UI
 {
     public partial class AnaForm : RibbonForm
     {
+        private const int SecimEtiketi = 3; // karttaki "SECILI" etiketinin eleman sirasi
+
         private readonly MasaServisi _masaServisi = new MasaServisi();
         private readonly OturumServisi _oturumServisi = new OturumServisi();
         private readonly UrunServisi _urunServisi = new UrunServisi();
@@ -114,9 +116,18 @@ namespace OyunKafe.UI
                 tileMasalar.SelectedItem = seciliKart;
             else
                 _seciliMasaId = null; // secili masa silinmis olabilir
+            SecimiIsaretle();
 
             barDurum.Caption = $"Toplam {_masalar.Count} masa  •  Dolu: {aktifOturumlar.Count}  •  Boş: {_masalar.Count - aktifOturumlar.Count}";
             barSaat.Caption = DateTime.Now.ToString("dd MMMM yyyy  HH:mm");
+        }
+
+        // Secili kartin sag ustunde "SECILI" etiketi gosterir
+        private void SecimiIsaretle()
+        {
+            foreach (TileGroup grup in tileMasalar.Groups)
+                foreach (TileItem kart in grup.Items)
+                    kart.Elements[SecimEtiketi].Text = (int)kart.Tag == _seciliMasaId ? "  SEÇİLİ  " : string.Empty;
         }
 
         private static TileItem KartOlustur(Masa masa, Oturum? oturum)
@@ -162,6 +173,11 @@ namespace OyunKafe.UI
             };
             durumElemani.Appearance.Normal.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             kart.Elements.Add(durumElemani);
+
+            var secimElemani = new TileItemElement { TextAlignment = TileItemContentAlignment.TopRight };
+            secimElemani.Appearance.Normal.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            secimElemani.Appearance.Normal.BackColor = Tema.Vurgu;
+            kart.Elements.Add(secimElemani);
 
             return kart;
         }
@@ -231,6 +247,7 @@ namespace OyunKafe.UI
         private void tileMasalar_ItemClick(object sender, TileItemEventArgs e)
         {
             _seciliMasaId = (int)e.Item.Tag;
+            SecimiIsaretle();
             Islem.Calistir(this, DetayiGoster);
         }
 
