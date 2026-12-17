@@ -33,6 +33,9 @@ namespace OyunKafe.Business
             var musteri = context.Musteriler.Find(musteriId)
                 ?? throw new IsKuraliException("Müşteri bulunamadı.");
 
+            if (context.Rezervasyonlar.Any(r => r.MusteriId == musteriId && !r.Geldi && r.Bitis > DateTime.Now))
+                throw new IsKuraliException("Bekleyen rezervasyonu olan müşteri silinemez.");
+
             new Repository<Musteri>(context).Sil(musteri);
         }
 

@@ -45,6 +45,9 @@ namespace OyunKafe.Business
             if (context.Oturumlar.Any(o => o.MasaId == masaId))
                 throw new IsKuraliException("Bu masanın geçmiş oturumları olduğu için silinemez.");
 
+            if (context.Rezervasyonlar.Any(r => r.MasaId == masaId && !r.Geldi && r.Bitis > DateTime.Now))
+                throw new IsKuraliException("Bekleyen rezervasyonu olan masa silinemez.");
+
             new Repository<Masa>(context).Sil(masa);
         }
 

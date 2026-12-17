@@ -16,6 +16,8 @@ namespace OyunKafe.Business
             if (masa.DoluMu)
                 throw new IsKuraliException($"{masa.Ad} zaten dolu.");
 
+            RezervasyonuKontrolEt(context, masa, musteriId);
+
             var oturum = new Oturum
             {
                 MasaId = masaId,
@@ -28,6 +30,27 @@ namespace OyunKafe.Business
             context.SaveChanges();
 
             return oturum;
+        }
+
+        // Masa rezerve ise yalnizca rezervasyon sahibi oturabilir; oturunca rezervasyon "geldi" olur
+        private static void RezervasyonuKontrolEt(OyunKafeContext context, Masa masa, int? musteriId)
+        {
+            DateTime simdi = DateTime.Now;
+            var rezervasyon = context.Rezervasyonlar
+                .Include(r => r.Musteri)
+                .Where(r => r.MasaId == masa.Id && !r.Geldi && r.Bitis > simdi)
+                .OrderBy(r => r.Baslangic)
+                .FirstOrDefault();
+
+            if (rezervasyon == null || !rezervasyon.MasayiTutuyorMu(simdi))
+                return;
+
+            if (rezervasyon.MusteriId != musteriId)
+                throw new IsKuraliException(
+                    $"{masa.Ad} saat {rezervasyon.Baslangic:HH:mm} için {rezervasyon.Musteri.AdSoyad} adına rezerve.\n" +
+                    "Müşteri geldiyse müşteri olarak onu seçin, gelmeyecekse rezervasyonu silin.");
+
+            rezervasyon.Geldi = true;
         }
 
         // Masadaki acik oturumu siparisleriyle birlikte getirir (masa bossa null)
@@ -119,6 +142,8 @@ namespace OyunKafe.Business
 
             if (yeniMasa.DoluMu)
                 throw new IsKuraliException($"{yeniMasa.Ad} dolu. Oturum yalnızca boş bir masaya taşınabilir.");
+
+            RezervasyonuKontrolEt(context, yeniMasa, oturum.MusteriId);
 
             oturum.Masa.DoluMu = false;
             yeniMasa.DoluMu = true;

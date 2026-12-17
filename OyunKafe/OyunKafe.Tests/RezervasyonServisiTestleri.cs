@@ -1,5 +1,4 @@
 using OyunKafe.Business;
-using OyunKafe.DataAccess;
 using OyunKafe.Entities;
 
 namespace OyunKafe.Tests
@@ -53,6 +52,44 @@ namespace OyunKafe.Tests
             Assert.Throws<IsKuraliException>(() => _servis.Ekle(Yeni(DateTime.Now.AddMinutes(-1))));
             Assert.Throws<ArgumentException>(() => Yeni(Yarin, sure: 10));
             Assert.Throws<ArgumentException>(() => Yeni(Yarin, sure: 600));
+        }
+
+        [Fact]
+        public void RezerveMasaya_YalnizcaRezervasyonSahibiOturabilir()
+        {
+            var oturumlar = new OturumServisi();
+            _servis.Ekle(Yeni(DateTime.Now.AddMinutes(20)));
+            int baskaOturum = oturumlar.Baslat(2, musteriId: 2).Id;
+
+            Assert.Throws<IsKuraliException>(() => oturumlar.Baslat(1));
+            Assert.Throws<IsKuraliException>(() => oturumlar.Baslat(1, musteriId: 2));
+            Assert.Throws<IsKuraliException>(() => oturumlar.MasaDegistir(baskaOturum, 1));
+
+            oturumlar.Baslat(1, musteriId: 1);
+            Rezervasyon rezervasyon = _servis.TumunuGetir().Single();
+            Assert.True(rezervasyon.Geldi);
+            Assert.Throws<IsKuraliException>(() => _servis.Guncelle(rezervasyon));
+        }
+
+        [Fact]
+        public void IleriSaattekiRezervasyon_MasayiSimdidenTutmaz()
+        {
+            _servis.Ekle(Yeni(DateTime.Now.AddMinutes(45)));
+            new OturumServisi().Baslat(1);
+            Assert.False(_servis.TumunuGetir().Single().Geldi);
+        }
+
+        [Fact]
+        public void BekleyenRezervasyon_MasaVeMusteriSilinmesiniEngeller()
+        {
+            Rezervasyon rezervasyon = Yeni(Yarin);
+            _servis.Ekle(rezervasyon);
+            Assert.Throws<IsKuraliException>(() => new MasaServisi().Sil(1));
+            Assert.Throws<IsKuraliException>(() => new MusteriServisi().Sil(1));
+
+            _servis.Sil(rezervasyon.Id);
+            new MasaServisi().Sil(1);
+            new MusteriServisi().Sil(1);
         }
     }
 }
