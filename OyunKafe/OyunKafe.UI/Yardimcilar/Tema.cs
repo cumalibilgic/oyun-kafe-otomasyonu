@@ -14,6 +14,7 @@ namespace OyunKafe.UI.Yardimcilar
         // Masa kartlari
         public static readonly Color BosKart = Color.FromArgb(31, 138, 112);    // #1F8A70 zumrut
         public static readonly Color DoluKart = Color.FromArgb(224, 90, 71);    // #E05A47 mercan
+        public static readonly Color RezerveKart = Color.FromArgb(184, 121, 22);  // #B87916 kehribar
         public static readonly Color KartYazi = Color.FromArgb(242, 242, 245);  // #F2F2F5
 
         // Uyari ve ikincil metinler

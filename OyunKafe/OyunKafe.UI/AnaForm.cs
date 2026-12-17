@@ -17,6 +17,9 @@ namespace OyunKafe.UI
         private readonly UrunServisi _urunServisi = new UrunServisi();
         private readonly MusteriServisi _musteriServisi = new MusteriServisi();
 
+        private readonly RezervasyonServisi _rezervasyonServisi = new RezervasyonServisi();
+
+        private List<Rezervasyon> _rezervasyonlar = new List<Rezervasyon>(); // bugun bekleyenler
         private List<Masa> _masalar = new List<Masa>();
         private int? _seciliMasaId;
         private Oturum? _aktifOturum;
@@ -89,6 +92,7 @@ namespace OyunKafe.UI
         private void MasalariYukle()
         {
             _masalar = _masaServisi.TumunuGetir();
+            _rezervasyonlar = _rezervasyonServisi.BugunBekleyenler();
             var aktifOturumlar = _oturumServisi.AktifOturumlar().ToDictionary(o => o.MasaId);
 
             var grupPc = new TileGroup { Text = "PC MASALARI" };
@@ -100,7 +104,7 @@ namespace OyunKafe.UI
             foreach (Masa masa in _masalar)
             {
                 aktifOturumlar.TryGetValue(masa.Id, out Oturum? oturum);
-                TileItem kart = KartOlustur(masa, oturum);
+                TileItem kart = KartOlustur(masa, oturum, SiradakiRezervasyon(masa.Id));
 
                 if (masa is PlayStationMasa)
                     grupPs.Items.Add(kart);
@@ -132,10 +136,15 @@ namespace OyunKafe.UI
                     kart.Elements[SecimEtiketi].Text = (int)kart.Tag == _seciliMasaId ? "  SEÇİLİ  " : string.Empty;
         }
 
-        private static TileItem KartOlustur(Masa masa, Oturum? oturum)
+        private Rezervasyon? SiradakiRezervasyon(int masaId)
         {
-            bool dolu = oturum != null;
-            Color renk = dolu ? Tema.DoluKart : Tema.BosKart;
+            return _rezervasyonlar.FirstOrDefault(r => r.MasaId == masaId);
+        }
+
+        private static TileItem KartOlustur(Masa masa, Oturum? oturum, Rezervasyon? rezervasyon)
+        {
+            bool rezerve = rezervasyon != null && rezervasyon.MasayiTutuyorMu(DateTime.Now);
+            Color renk = oturum != null ? Tema.DoluKart : rezerve ? Tema.RezerveKart : Tema.BosKart;
 
             var kart = new TileItem
             {
@@ -161,6 +170,10 @@ namespace OyunKafe.UI
             });
 
             string durum = "BOŞ";
+            if (rezervasyon != null)
+                durum = rezerve
+                    ? $"REZERVE  •  {rezervasyon.Baslangic:HH:mm}"
+                    : $"BOŞ  •  {rezervasyon.Baslangic:HH:mm} rezervasyonlu";
             if (oturum != null)
             {
                 // COK BICIMLILIK: Masa turune gore dogru ucret hesabi calisir
@@ -211,6 +224,11 @@ namespace OyunKafe.UI
                 lblMasaBaslik.Text = $"{masa.Ad}  ({(dolu ? "Dolu" : "Boş")})";
                 lblMasaBilgi.Text = $"{masa.TurAdi}  •  {masa.SaatlikUcret:c2}/saat  •  {masa.Ozellik}";
                 lookMusteri.EditValue = _aktifOturum?.MusteriId;
+
+                // Rezerve masada rezervasyon sahibi hazir secili gelir
+                Rezervasyon? rezervasyon = SiradakiRezervasyon(masa.Id);
+                if (!dolu && rezervasyon != null && rezervasyon.MasayiTutuyorMu(DateTime.Now))
+                    lookMusteri.EditValue = rezervasyon.MusteriId;
             }
 
             if (_aktifOturum == null)
