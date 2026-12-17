@@ -100,10 +100,16 @@ namespace OyunKafe.DataAccess.Migrations
                     b.Property<DateTime?>("BitisZamani")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("DevredenUcret")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("MasaId")
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal>("MasaUcreti")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("MasayaGecisZamani")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("MusteriId")

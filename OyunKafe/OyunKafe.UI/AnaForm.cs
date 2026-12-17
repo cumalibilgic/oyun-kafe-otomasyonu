@@ -162,7 +162,7 @@ namespace OyunKafe.UI
             if (oturum != null)
             {
                 // COK BICIMLILIK: Masa turune gore dogru ucret hesabi calisir
-                decimal ucret = masa.UcretHesapla(oturum.Sure) + oturum.Siparisler.Sum(s => s.Tutar);
+                decimal ucret = oturum.GuncelMasaUcreti + oturum.Siparisler.Sum(s => s.Tutar);
                 durum = $"DOLU  •  {Gorunum.SureMetni(oturum.Sure)}  •  {ucret:c2}";
             }
 
@@ -232,7 +232,7 @@ namespace OyunKafe.UI
                 return;
 
             TimeSpan sure = _aktifOturum.Sure;
-            decimal masaUcreti = _aktifOturum.Masa.UcretHesapla(sure);
+            decimal masaUcreti = _aktifOturum.GuncelMasaUcreti;
             decimal siparisToplami = _aktifOturum.Siparisler.Sum(s => s.Tutar);
 
             lblSure.Text = Gorunum.SureMetni(sure);
