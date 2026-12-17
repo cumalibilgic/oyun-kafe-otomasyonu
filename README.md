@@ -14,9 +14,10 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 - **Salon görünümü:** Tüm masalar kart olarak listelenir. Boş masa yeşil, dolu masa kırmızıdır; dolu kartlarda geçen süre ve anlık ücret görünür. Ekran 30 saniyede bir kendini günceller.
 - **Oturum yönetimi:** Masaya müşteri (veya misafir) ile oturum açma, sipariş ekleme/silme, hesap özetini görüp nakit/kart seçerek oturumu kapatma.
 - **Masa transferi:** Açık oturum, siparişleriyle birlikte boş bir masaya taşınabilir. Her masada geçen süre o masanın tarifesiyle hesaplanır.
+- **Rezervasyon:** Müşteri adına ileri tarihli masa ayırma; aynı masada çakışan saatlere izin verilmez. Rezervasyona 30 dakika kala masa kehribar renge döner ve yalnızca rezervasyon sahibi oturabilir.
 - **Masa türüne göre ücret:** PC masaları saatlik ücretle, PlayStation masaları saatlik ücret + 2'den fazla kol için ek kol ücretiyle hesaplanır.
 - **Stok takibi:** Sipariş eklendiğinde stoktan düşülür, sipariş silinince geri eklenir. Stoğu 10 ve altına düşen ürünler kırmızı gösterilir.
-- **Yönetim ekranları:** Masa, ürün ve müşteri için ekle / listele / güncelle / sil (CRUD).
+- **Yönetim ekranları:** Masa, ürün, müşteri ve rezervasyon için ekle / listele / güncelle / sil (CRUD).
 - **Günlük rapor:** Seçilen güne ait oturumlar, gelir özeti, nakit/kart dağılımı, masa bazında gelir grafiği ve Excel'e aktarma.
 - **Yapay zeka asistanı:** Günün oturum, sipariş ve stok verilerini Gemini'ye gönderip özet ve işletme önerisi alma ya da serbest soru sorma (örn. *"Hangi ürünün stoğunu artırmalıyım?"*). Müşteri adı ve telefonu gönderilmez.
 - **Doğrulama ve hata mesajları:** Boş/hatalı girişler, dolu masaya yeni oturum, yetersiz stok gibi durumlarda kullanıcıya anlaşılır uyarılar gösterilir.
@@ -30,6 +31,10 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 | Ürün ve stok yönetimi |
 |---|
 | ![Ürün yönetimi](docs/ekranlar/urun-yonetimi.png) |
+
+**Rezervasyonlar**
+
+![Rezervasyonlar](docs/ekranlar/rezervasyonlar.png)
 
 **Hesap ve ödeme türü**
 
@@ -54,7 +59,7 @@ Proje dört katmandan oluşur; her katman yalnızca altındaki katmanı bilir:
 OyunKafe.UI          → DevExpress formları (arayüz)
 OyunKafe.Business    → İş kuralları, servisler, yapay zeka asistanı
 OyunKafe.DataAccess  → EF Core DbContext, generic repository
-OyunKafe.Entities    → Varlık sınıfları (Masa, Urun, Musteri, Oturum, OturumUrun)
+OyunKafe.Entities    → Varlık sınıfları (Masa, Urun, Musteri, Oturum, OturumUrun, Rezervasyon)
 ```
 
 ### Veritabanı
@@ -66,6 +71,7 @@ OyunKafe.Entities    → Varlık sınıfları (Masa, Urun, Musteri, Oturum, Otur
 | `Musteriler` | Kayıtlı müşteriler | — |
 | `Oturumlar` | Bir masada geçirilen süre ve masa ücreti | Masa (zorunlu), Müşteri (isteğe bağlı) |
 | `OturumUrunleri` | Oturumda verilen siparişler | Oturum, Ürün |
+| `Rezervasyonlar` | Müşteriye belirli saatler için ayrılan masalar | Masa, Müşteri |
 
 Veritabanı dosyası (`oyunkafe.db`) ilk çalıştırmada örnek verilerle birlikte otomatik oluşturulur.
 
@@ -135,12 +141,12 @@ yalnızca asistan butonları bu konuda uyarı verir.
 
 ```
 OyunKafe/
-├── OyunKafe.Entities/      Masa, PcMasa, PlayStationMasa, Urun, Musteri, Oturum, OturumUrun
+├── OyunKafe.Entities/      Masa, PcMasa, PlayStationMasa, Urun, Musteri, Oturum, OturumUrun, Rezervasyon, OdemeTuru
 ├── OyunKafe.DataAccess/    OyunKafeContext, IRepository<T>, Repository<T>, Migrations
-├── OyunKafe.Business/      MasaServisi, UrunServisi, MusteriServisi, OturumServisi
+├── OyunKafe.Business/      MasaServisi, UrunServisi, MusteriServisi, OturumServisi, RezervasyonServisi
 │   └── YapayZeka/          IYapayZekaServisi, GeminiServisi, RaporAsistani
 ├── OyunKafe.Tests/         Ücret, oturum, stok ve kayıt kurallarının birim testleri
-└── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm, MasaSecForm, HesapForm
+└── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm, MasaSecForm, HesapForm, RezervasyonlarForm
     ├── Modeller/           Izgaralarda gösterilen satır modelleri
     └── Yardimcilar/        Ortak hata yönetimi ve görünüm yardımcıları
 ```
