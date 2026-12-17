@@ -62,7 +62,9 @@ namespace OyunKafe.UI
 
                 gridRapor.DataSource = satirlar;
                 Gorunum.IzgarayiBicimle(gridViewRapor);
+                SaatleriBicimle();
                 ToplamlariEkle();
+                gridViewRapor.BestFitColumns();
 
                 // Gelir yalnizca kapanmis oturumlardan hesaplanir
                 var kapananlar = oturumlar.Where(o => !o.AktifMi).ToList();
@@ -79,6 +81,13 @@ namespace OyunKafe.UI
                     .OrderBy(g => g.Key)
                     .Select(g => (g.Key, g.Sum(o => o.ToplamUcret))));
             });
+        }
+
+        // Rapor tek gune ait oldugu icin tarih tekrar edilmez, yalnizca saat gosterilir
+        private void SaatleriBicimle()
+        {
+            foreach (string alan in new[] { nameof(OturumSatiri.Baslangic), nameof(OturumSatiri.Bitis) })
+                gridViewRapor.Columns[alan].DisplayFormat.FormatString = "HH:mm";
         }
 
         private static string OdemeDagilimi(List<Oturum> kapananlar)
