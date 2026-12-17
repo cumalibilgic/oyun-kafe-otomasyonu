@@ -155,6 +155,36 @@ namespace OyunKafe.DataAccess.Migrations
                     b.ToTable("OturumUrunleri", (string)null);
                 });
 
+            modelBuilder.Entity("OyunKafe.Entities.Rezervasyon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Baslangic")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Bitis")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Geldi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MasaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MusteriId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MasaId");
+
+                    b.HasIndex("MusteriId");
+
+                    b.ToTable("Rezervasyonlar", (string)null);
+                });
+
             modelBuilder.Entity("OyunKafe.Entities.Urun", b =>
                 {
                     b.Property<int>("Id")
@@ -363,6 +393,25 @@ namespace OyunKafe.DataAccess.Migrations
                     b.Navigation("Oturum");
 
                     b.Navigation("Urun");
+                });
+
+            modelBuilder.Entity("OyunKafe.Entities.Rezervasyon", b =>
+                {
+                    b.HasOne("OyunKafe.Entities.Masa", "Masa")
+                        .WithMany()
+                        .HasForeignKey("MasaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("OyunKafe.Entities.Musteri", "Musteri")
+                        .WithMany()
+                        .HasForeignKey("MusteriId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Masa");
+
+                    b.Navigation("Musteri");
                 });
 
             modelBuilder.Entity("OyunKafe.Entities.Oturum", b =>

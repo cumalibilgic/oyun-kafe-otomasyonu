@@ -10,6 +10,7 @@ namespace OyunKafe.DataAccess
         public DbSet<Musteri> Musteriler => Set<Musteri>();
         public DbSet<Oturum> Oturumlar => Set<Oturum>();
         public DbSet<OturumUrun> OturumUrunleri => Set<OturumUrun>();
+        public DbSet<Rezervasyon> Rezervasyonlar => Set<Rezervasyon>();
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -87,6 +88,23 @@ namespace OyunKafe.DataAccess
                        .WithMany()
                        .HasForeignKey(s => s.UrunId)
                        .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Rezervasyon>(rezervasyon =>
+            {
+                rezervasyon.ToTable("Rezervasyonlar");
+
+                // Masa veya musteri silinirse eski rezervasyonlari da silinir.
+                // Bekleyen rezervasyonu olan kaydin silinmesini servisler engeller.
+                rezervasyon.HasOne(r => r.Masa)
+                           .WithMany()
+                           .HasForeignKey(r => r.MasaId)
+                           .OnDelete(DeleteBehavior.Cascade);
+
+                rezervasyon.HasOne(r => r.Musteri)
+                           .WithMany()
+                           .HasForeignKey(r => r.MusteriId)
+                           .OnDelete(DeleteBehavior.Cascade);
             });
 
             OrnekVerileriEkle(modelBuilder);
