@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
+    <!-- Sadece gelistirme sirasinda "dotnet ef migrations" komutu icin gerekir -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
