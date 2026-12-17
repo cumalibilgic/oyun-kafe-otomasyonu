@@ -1,4 +1,4 @@
-using DevExpress.XtraEditors;
+﻿using DevExpress.XtraEditors;
 using OyunKafe.Business;
 
 namespace OyunKafe.UI.Yardimcilar
@@ -33,6 +33,10 @@ namespace OyunKafe.UI.Yardimcilar
             }
             catch (Exception ex)
             {
+                // Beklerken pencere kapatildiysa mesaj gosterilecek bir sahip kalmamistir
+                if (sahip is Control { IsDisposed: true })
+                    return false;
+
                 HatayiGoster(sahip, ex);
                 return false;
             }

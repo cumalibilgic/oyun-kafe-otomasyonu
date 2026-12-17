@@ -135,6 +135,10 @@ namespace OyunKafe.UI
                 yanit = await _asistan.SorAsync(dateGun.DateTime, _oturumlar, urunler, soru);
             });
 
+            // Yanit beklenirken pencere kapatilmis olabilir
+            if (IsDisposed)
+                return;
+
             // MemoEdit satir sonu olarak \r\n bekler
             memoYanit.Text = basarili ? yanit.ReplaceLineEndings("\r\n") : string.Empty;
             AsistanMesgul(false);
