@@ -12,12 +12,12 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 ## Özellikler
 
 - **Salon görünümü:** Tüm masalar kart olarak listelenir. Boş masa yeşil, dolu masa kırmızıdır; dolu kartlarda geçen süre ve anlık ücret görünür. Ekran 30 saniyede bir kendini günceller.
-- **Oturum yönetimi:** Masaya müşteri (veya misafir) ile oturum açma, sipariş ekleme/silme, oturumu kapatıp hesap özeti alma.
+- **Oturum yönetimi:** Masaya müşteri (veya misafir) ile oturum açma, sipariş ekleme/silme, hesap özetini görüp nakit/kart seçerek oturumu kapatma.
 - **Masa transferi:** Açık oturum, siparişleriyle birlikte boş bir masaya taşınabilir. Her masada geçen süre o masanın tarifesiyle hesaplanır.
 - **Masa türüne göre ücret:** PC masaları saatlik ücretle, PlayStation masaları saatlik ücret + 2'den fazla kol için ek kol ücretiyle hesaplanır.
 - **Stok takibi:** Sipariş eklendiğinde stoktan düşülür, sipariş silinince geri eklenir. Stoğu 10 ve altına düşen ürünler kırmızı gösterilir.
 - **Yönetim ekranları:** Masa, ürün ve müşteri için ekle / listele / güncelle / sil (CRUD).
-- **Günlük rapor:** Seçilen güne ait oturumlar, gelir özeti, masa bazında gelir grafiği ve Excel'e aktarma.
+- **Günlük rapor:** Seçilen güne ait oturumlar, gelir özeti, nakit/kart dağılımı, masa bazında gelir grafiği ve Excel'e aktarma.
 - **Yapay zeka asistanı:** Günün oturum, sipariş ve stok verilerini Gemini'ye gönderip özet ve işletme önerisi alma ya da serbest soru sorma (örn. *"Hangi ürünün stoğunu artırmalıyım?"*). Müşteri adı ve telefonu gönderilmez.
 - **Doğrulama ve hata mesajları:** Boş/hatalı girişler, dolu masaya yeni oturum, yetersiz stok gibi durumlarda kullanıcıya anlaşılır uyarılar gösterilir.
 
@@ -30,6 +30,10 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 | Ürün ve stok yönetimi |
 |---|
 | ![Ürün yönetimi](docs/ekranlar/urun-yonetimi.png) |
+
+**Hesap ve ödeme türü**
+
+![Hesap penceresi](docs/ekranlar/hesap.png)
 
 ## Kullanılan Teknolojiler
 
@@ -136,7 +140,7 @@ OyunKafe/
 ├── OyunKafe.Business/      MasaServisi, UrunServisi, MusteriServisi, OturumServisi
 │   └── YapayZeka/          IYapayZekaServisi, GeminiServisi, RaporAsistani
 ├── OyunKafe.Tests/         Ücret, oturum, stok ve kayıt kurallarının birim testleri
-└── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm, MasaSecForm
+└── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm, MasaSecForm, HesapForm
     ├── Modeller/           Izgaralarda gösterilen satır modelleri
     └── Yardimcilar/        Ortak hata yönetimi ve görünüm yardımcıları
 ```
