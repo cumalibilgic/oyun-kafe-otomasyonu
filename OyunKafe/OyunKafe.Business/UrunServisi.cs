@@ -27,6 +27,9 @@ namespace OyunKafe.Business
             Dogrula(urun);
 
             using var context = new OyunKafeContext();
+            if (context.Urunler.Any(u => u.Ad == urun.Ad && u.Id != urun.Id))
+                throw new IsKuraliException($"'{urun.Ad}' adında başka bir ürün var.");
+
             new Repository<Urun>(context).Guncelle(urun);
         }
 
