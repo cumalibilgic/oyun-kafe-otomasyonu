@@ -44,6 +44,30 @@ namespace OyunKafe.UI.Modeller
         public decimal Tutar { get; }
     }
 
+    public class RezervasyonSatiri
+    {
+        public RezervasyonSatiri(Rezervasyon rezervasyon)
+        {
+            Id = rezervasyon.Id;
+            Masa = rezervasyon.Masa.Ad;
+            Musteri = rezervasyon.Musteri.AdSoyad;
+            Telefon = rezervasyon.Musteri.Telefon;
+            Baslangic = rezervasyon.Baslangic;
+            Sure = $"{rezervasyon.SureDakika} dk";
+            Durum = rezervasyon.Geldi ? "Geldi"
+                : rezervasyon.Bitis < DateTime.Now ? "Gelmedi"
+                : "Bekliyor";
+        }
+
+        public int Id { get; }
+        [DisplayName("Masa")] public string Masa { get; }
+        [DisplayName("Müşteri")] public string Musteri { get; }
+        [DisplayName("Telefon")] public string? Telefon { get; }
+        [DisplayName("Başlangıç")] public DateTime Baslangic { get; }
+        [DisplayName("Süre")] public string Sure { get; }
+        [DisplayName("Durum")] public string Durum { get; }
+    }
+
     public class OturumSatiri
     {
         public OturumSatiri(Oturum oturum)

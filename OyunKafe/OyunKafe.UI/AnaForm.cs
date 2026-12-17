@@ -42,6 +42,7 @@ namespace OyunKafe.UI
             btnMasalar.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/electronics_desktopwindows.svg");
             btnUrunler.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/business objects/bo_product.svg");
             btnMusteriler.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/business objects/bo_customer.svg");
+            btnRezervasyonlar.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/business objects/bo_scheduler.svg");
             btnRapor.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/business objects/bo_report.svg");
             btnBaslat.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/actions_addcircled.svg");
             btnSiparisEkle.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/shopping_shoppingcart.svg");
@@ -367,6 +368,11 @@ namespace OyunKafe.UI
         private void btnMusteriler_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
         {
             FormAc(new MusterilerForm());
+        }
+
+        private void btnRezervasyonlar_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)
+        {
+            FormAc(new RezervasyonlarForm());
         }
 
         private void btnRapor_ItemClick(object sender, DevExpress.XtraBars.ItemClickEventArgs e)

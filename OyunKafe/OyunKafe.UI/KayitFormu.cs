@@ -7,11 +7,11 @@ using OyunKafe.UI.Yardimcilar;
 
 namespace OyunKafe.UI
 {
-    // Masa, urun ve musteri formlarinin ortak temel sinifi (KALITIM).
+    // Masa, urun, musteri ve rezervasyon formlarinin ortak temel sinifi (KALITIM).
     //
     // Listeleme, kayit secme, yeni / kaydet / sil akisi burada bir kez yazilir.
     // Turetilen formlar sadece kendilerine ozgu adimlari override eder
-    // (Template Method deseni). Boylece uc formda ayni kod tekrar edilmez.
+    // (Template Method deseni). Boylece her formda ayni kod tekrar edilmez.
     //
     // Not: Visual Studio tasarimcisi abstract bir temel formu acamadigi icin
     // sinif abstract degil; override edilmesi gereken metotlar virtual tanimlandi.

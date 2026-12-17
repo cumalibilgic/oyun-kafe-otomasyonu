@@ -33,6 +33,7 @@
             btnMasalar = new DevExpress.XtraBars.BarButtonItem();
             btnUrunler = new DevExpress.XtraBars.BarButtonItem();
             btnMusteriler = new DevExpress.XtraBars.BarButtonItem();
+            btnRezervasyonlar = new DevExpress.XtraBars.BarButtonItem();
             btnRapor = new DevExpress.XtraBars.BarButtonItem();
             barDurum = new DevExpress.XtraBars.BarStaticItem();
             barSaat = new DevExpress.XtraBars.BarStaticItem();
@@ -82,9 +83,9 @@
             // ribbonControl1
             //
             ribbonControl1.ExpandCollapseItem.Id = 0;
-            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, btnYenile, btnMasalar, btnUrunler, btnMusteriler, btnRapor, barDurum, barSaat });
+            ribbonControl1.Items.AddRange(new DevExpress.XtraBars.BarItem[] { ribbonControl1.ExpandCollapseItem, btnYenile, btnMasalar, btnUrunler, btnMusteriler, btnRezervasyonlar, btnRapor, barDurum, barSaat });
             ribbonControl1.Location = new Point(0, 0);
-            ribbonControl1.MaxItemId = 10;
+            ribbonControl1.MaxItemId = 11;
             ribbonControl1.Name = "ribbonControl1";
             ribbonControl1.Pages.AddRange(new DevExpress.XtraBars.Ribbon.RibbonPage[] { ribbonPageAna });
             ribbonControl1.ShowApplicationButton = DevExpress.Utils.DefaultBoolean.False;
@@ -124,6 +125,14 @@
             btnMusteriler.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
             btnMusteriler.ItemClick += btnMusteriler_ItemClick;
             //
+            // btnRezervasyonlar
+            //
+            btnRezervasyonlar.Caption = "Rezervasyonlar";
+            btnRezervasyonlar.Id = 10;
+            btnRezervasyonlar.Name = "btnRezervasyonlar";
+            btnRezervasyonlar.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
+            btnRezervasyonlar.ItemClick += btnRezervasyonlar_ItemClick;
+            //
             // btnRapor
             //
             btnRapor.Caption = "Günlük Rapor";
@@ -162,6 +171,7 @@
             rpgYonetim.ItemLinks.Add(btnMasalar);
             rpgYonetim.ItemLinks.Add(btnUrunler);
             rpgYonetim.ItemLinks.Add(btnMusteriler);
+            rpgYonetim.ItemLinks.Add(btnRezervasyonlar);
             rpgYonetim.Name = "rpgYonetim";
             rpgYonetim.Text = "Yönetim";
             //
@@ -498,6 +508,7 @@
         private DevExpress.XtraBars.BarButtonItem btnMasalar;
         private DevExpress.XtraBars.BarButtonItem btnUrunler;
         private DevExpress.XtraBars.BarButtonItem btnMusteriler;
+        private DevExpress.XtraBars.BarButtonItem btnRezervasyonlar;
         private DevExpress.XtraBars.BarButtonItem btnRapor;
         private DevExpress.XtraBars.BarStaticItem barDurum;
         private DevExpress.XtraBars.BarStaticItem barSaat;
