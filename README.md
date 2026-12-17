@@ -17,7 +17,7 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 - **Stok takibi:** Sipariş eklendiğinde stoktan düşülür, sipariş silinince geri eklenir. Stoğu 10 ve altına düşen ürünler kırmızı gösterilir.
 - **Yönetim ekranları:** Masa, ürün ve müşteri için ekle / listele / güncelle / sil (CRUD).
 - **Günlük rapor:** Seçilen güne ait oturumlar, gelir özeti, masa bazında gelir grafiği ve Excel'e aktarma.
-- **Yapay zeka asistanı:** Günün oturum, sipariş ve stok verilerini Gemini'ye gönderip özet ve işletme önerisi alma ya da serbest soru sorma (örn. *"Hangi ürünün stoğunu artırmalıyım?"*).
+- **Yapay zeka asistanı:** Günün oturum, sipariş ve stok verilerini Gemini'ye gönderip özet ve işletme önerisi alma ya da serbest soru sorma (örn. *"Hangi ürünün stoğunu artırmalıyım?"*). Müşteri adı ve telefonu gönderilmez.
 - **Doğrulama ve hata mesajları:** Boş/hatalı girişler, dolu masaya yeni oturum, yetersiz stok gibi durumlarda kullanıcıya anlaşılır uyarılar gösterilir.
 
 ## Ekran Görüntüleri
@@ -103,6 +103,15 @@ Komut satırından çalıştırmak için:
 dotnet run --project OyunKafe/OyunKafe.UI
 ```
 
+### Testleri Çalıştırma
+
+Ücret hesabı, oturum, stok ve kayıt kuralları xUnit testleriyle doğrulanır. Testler kendi geçici veritabanını kullanır,
+uygulamanın verisine dokunmaz.
+
+```powershell
+dotnet test OyunKafe/OyunKafe.Tests
+```
+
 ### Yapay Zeka Asistanını Etkinleştirme
 
 Yapay zeka özelliği bir Gemini API anahtarı gerektirir. Anahtar güvenlik nedeniyle **kodda veya repoda tutulmaz**;
@@ -125,6 +134,7 @@ OyunKafe/
 ├── OyunKafe.DataAccess/    OyunKafeContext, IRepository<T>, Repository<T>
 ├── OyunKafe.Business/      MasaServisi, UrunServisi, MusteriServisi, OturumServisi
 │   └── YapayZeka/          IYapayZekaServisi, GeminiServisi, RaporAsistani
+├── OyunKafe.Tests/         Ücret, oturum, stok ve kayıt kurallarının birim testleri
 └── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm
     ├── Modeller/           Izgaralarda gösterilen satır modelleri
     └── Yardimcilar/        Ortak hata yönetimi ve görünüm yardımcıları
