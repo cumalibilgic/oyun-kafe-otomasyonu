@@ -13,6 +13,7 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 
 - **Salon görünümü:** Tüm masalar kart olarak listelenir. Boş masa yeşil, dolu masa kırmızıdır; dolu kartlarda geçen süre ve anlık ücret görünür. Ekran 30 saniyede bir kendini günceller.
 - **Oturum yönetimi:** Masaya müşteri (veya misafir) ile oturum açma, sipariş ekleme/silme, oturumu kapatıp hesap özeti alma.
+- **Masa transferi:** Açık oturum, siparişleriyle birlikte boş bir masaya taşınabilir. Her masada geçen süre o masanın tarifesiyle hesaplanır.
 - **Masa türüne göre ücret:** PC masaları saatlik ücretle, PlayStation masaları saatlik ücret + 2'den fazla kol için ek kol ücretiyle hesaplanır.
 - **Stok takibi:** Sipariş eklendiğinde stoktan düşülür, sipariş silinince geri eklenir. Stoğu 10 ve altına düşen ürünler kırmızı gösterilir.
 - **Yönetim ekranları:** Masa, ürün ve müşteri için ekle / listele / güncelle / sil (CRUD).
@@ -131,11 +132,11 @@ yalnızca asistan butonları bu konuda uyarı verir.
 ```
 OyunKafe/
 ├── OyunKafe.Entities/      Masa, PcMasa, PlayStationMasa, Urun, Musteri, Oturum, OturumUrun
-├── OyunKafe.DataAccess/    OyunKafeContext, IRepository<T>, Repository<T>
+├── OyunKafe.DataAccess/    OyunKafeContext, IRepository<T>, Repository<T>, Migrations
 ├── OyunKafe.Business/      MasaServisi, UrunServisi, MusteriServisi, OturumServisi
 │   └── YapayZeka/          IYapayZekaServisi, GeminiServisi, RaporAsistani
 ├── OyunKafe.Tests/         Ücret, oturum, stok ve kayıt kurallarının birim testleri
-└── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm
+└── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm, MasaSecForm
     ├── Modeller/           Izgaralarda gösterilen satır modelleri
     └── Yardimcilar/        Ortak hata yönetimi ve görünüm yardımcıları
 ```
