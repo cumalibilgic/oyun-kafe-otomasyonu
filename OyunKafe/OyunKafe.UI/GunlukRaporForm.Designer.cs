@@ -30,6 +30,7 @@
             pnlUst = new DevExpress.XtraEditors.PanelControl();
             lblOzet = new DevExpress.XtraEditors.LabelControl();
             btnExcel = new DevExpress.XtraEditors.SimpleButton();
+            btnPdf = new DevExpress.XtraEditors.SimpleButton();
             btnGetir = new DevExpress.XtraEditors.SimpleButton();
             dateGun = new DevExpress.XtraEditors.DateEdit();
             lblTarih = new DevExpress.XtraEditors.LabelControl();
@@ -59,6 +60,7 @@
             // pnlUst
             //
             pnlUst.Controls.Add(lblOzet);
+            pnlUst.Controls.Add(btnPdf);
             pnlUst.Controls.Add(btnExcel);
             pnlUst.Controls.Add(btnGetir);
             pnlUst.Controls.Add(dateGun);
@@ -100,10 +102,19 @@
             //
             btnExcel.Location = new Point(302, 12);
             btnExcel.Name = "btnExcel";
-            btnExcel.Size = new Size(120, 28);
+            btnExcel.Size = new Size(66, 28);
             btnExcel.TabIndex = 3;
-            btnExcel.Text = "Excel'e Aktar";
+            btnExcel.Text = "Excel";
             btnExcel.Click += btnExcel_Click;
+            //
+            // btnPdf
+            //
+            btnPdf.Location = new Point(372, 12);
+            btnPdf.Name = "btnPdf";
+            btnPdf.Size = new Size(58, 28);
+            btnPdf.TabIndex = 5;
+            btnPdf.Text = "PDF";
+            btnPdf.Click += btnPdf_Click;
             //
             // lblOzet
             //
@@ -256,6 +267,7 @@
         private DevExpress.XtraEditors.DateEdit dateGun;
         private DevExpress.XtraEditors.SimpleButton btnGetir;
         private DevExpress.XtraEditors.SimpleButton btnExcel;
+        private DevExpress.XtraEditors.SimpleButton btnPdf;
         private DevExpress.XtraEditors.LabelControl lblOzet;
         private DevExpress.XtraGrid.GridControl gridRapor;
         private DevExpress.XtraGrid.Views.Grid.GridView gridViewRapor;

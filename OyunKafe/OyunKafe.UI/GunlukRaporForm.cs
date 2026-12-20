@@ -7,6 +7,7 @@ using OyunKafe.Business;
 using OyunKafe.Business.YapayZeka;
 using OyunKafe.Entities;
 using OyunKafe.UI.Modeller;
+using OyunKafe.UI.Raporlar;
 using OyunKafe.UI.Yardimcilar;
 
 namespace OyunKafe.UI
@@ -22,6 +23,7 @@ namespace OyunKafe.UI
         private readonly RaporAsistani _asistan = new RaporAsistani(new GeminiServisi());
 
         private List<Oturum> _oturumlar = new List<Oturum>();
+        private DateTime _raporGunu; // ekrandaki verilerin ait oldugu gun
 
         public GunlukRaporForm()
         {
@@ -30,6 +32,8 @@ namespace OyunKafe.UI
             btnExcel.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/export/exporttoxlsx.svg");
             btnGetir.ImageOptions.SvgImageSize = new Size(16, 16);
             btnExcel.ImageOptions.SvgImageSize = new Size(16, 16);
+            btnPdf.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/export/exporttopdf.svg");
+            btnPdf.ImageOptions.SvgImageSize = new Size(16, 16);
             chartGelir.Titles.Add(new ChartTitle { Text = "Masa Bazında Gelir (kapanan oturumlar)" });
 
             btnOzetle.ImageOptions.SvgImage = Gorunum.Ikon("svgimages/icon builder/business_piechart.svg");
@@ -57,6 +61,7 @@ namespace OyunKafe.UI
             {
                 var oturumlar = _oturumServisi.GunlukOturumlar(dateGun.DateTime);
                 _oturumlar = oturumlar;
+                _raporGunu = dateGun.DateTime.Date;
                 memoYanit.Text = string.Empty;
                 var satirlar = oturumlar.Select(o => new OturumSatiri(o)).ToList();
 
@@ -156,7 +161,7 @@ namespace OyunKafe.UI
             bool basarili = await Islem.CalistirAsync(this, async () =>
             {
                 List<Urun> urunler = _urunServisi.TumunuGetir();
-                yanit = await _asistan.SorAsync(dateGun.DateTime, _oturumlar, urunler, soru);
+                yanit = await _asistan.SorAsync(_raporGunu, _oturumlar, urunler, soru);
             });
 
             // Yanit beklenirken pencere kapatilmis olabilir
@@ -195,6 +200,19 @@ namespace OyunKafe.UI
 
             if (Islem.Calistir(this, () => gridViewRapor.ExportToXlsx(dialog.FileName)))
                 Islem.Bilgi(this, "Rapor kaydedildi:\n" + dialog.FileName);
+        }
+
+        private void btnPdf_Click(object sender, EventArgs e)
+        {
+            if (_oturumlar.Count == 0)
+            {
+                Islem.Bilgi(this, "Aktarılacak kayıt yok.");
+                return;
+            }
+
+            var satirlar = _oturumlar.Select(o => new OturumSatiri(o)).ToList();
+            using var rapor = new GunlukRaporCiktisi(_raporGunu, satirlar, lblOzet.Text);
+            PdfCikti.KaydetVeAc(this, rapor);
         }
     }
 }
