@@ -18,7 +18,8 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 - **Masa türüne göre ücret:** PC masaları saatlik ücretle, PlayStation masaları saatlik ücret + 2'den fazla kol için ek kol ücretiyle hesaplanır.
 - **Stok takibi:** Sipariş eklendiğinde stoktan düşülür, sipariş silinince geri eklenir. Stoğu 10 ve altına düşen ürünler kırmızı gösterilir.
 - **Yönetim ekranları:** Masa, ürün, müşteri ve rezervasyon için ekle / listele / güncelle / sil (CRUD).
-- **Günlük rapor:** Seçilen güne ait oturumlar, gelir özeti, nakit/kart dağılımı, masa bazında gelir grafiği ve Excel'e aktarma.
+- **Günlük rapor:** Seçilen güne ait oturumlar, gelir özeti, nakit/kart dağılımı, masa bazında gelir grafiği, Excel'e ve PDF'e aktarma.
+- **PDF hesap fişi:** Oturum kapatılırken istenirse hesap fişi PDF olarak kaydedilir.
 - **Yapay zeka asistanı:** Günün oturum, sipariş ve stok verilerini Gemini'ye gönderip özet ve işletme önerisi alma ya da serbest soru sorma (örn. *"Hangi ürünün stoğunu artırmalıyım?"*). Müşteri adı ve telefonu gönderilmez.
 - **Doğrulama ve hata mesajları:** Boş/hatalı girişler, dolu masaya yeni oturum, yetersiz stok gibi durumlarda kullanıcıya anlaşılır uyarılar gösterilir.
 
@@ -39,6 +40,14 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 **Hesap ve ödeme türü**
 
 ![Hesap penceresi](docs/ekranlar/hesap.png)
+
+**PDF çıktıları**
+
+| Hesap fişi | Günlük rapor |
+|---|---|
+| ![Hesap fişi](docs/ekranlar/hesap-fisi-pdf.png) | ![Günlük rapor PDF](docs/ekranlar/gunluk-rapor-pdf.png) |
+
+PDF'lerdeki kırmızı yazı, DevExpress deneme sürümünün otomatik eklediği uyarıdır.
 
 ## Kullanılan Teknolojiler
 
@@ -147,6 +156,7 @@ OyunKafe/
 │   └── YapayZeka/          IYapayZekaServisi, GeminiServisi, RaporAsistani
 ├── OyunKafe.Tests/         Ücret, oturum, stok ve kayıt kurallarının birim testleri
 └── OyunKafe.UI/            AnaForm, KayitFormu, MasalarForm, UrunlerForm, MusterilerForm, GunlukRaporForm, MasaSecForm, HesapForm, RezervasyonlarForm
+    ├── Raporlar/           PDF çıktıları: TemelRapor, HesapFisi, GunlukRaporCiktisi
     ├── Modeller/           Izgaralarda gösterilen satır modelleri
     └── Yardimcilar/        Ortak hata yönetimi ve görünüm yardımcıları
 ```
