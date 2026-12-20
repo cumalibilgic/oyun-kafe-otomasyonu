@@ -112,6 +112,19 @@ namespace OyunKafe.Tests
         }
 
         [Fact]
+        public void Kapat_FisIcinGerekenBilgileriDondurur()
+        {
+            int oturumId = _servis.Baslat(Pc1, musteriId: 1).Id;
+            _servis.SiparisEkle(oturumId, Kola, 2);
+
+            Oturum kapanan = _servis.Kapat(oturumId, OdemeTuru.Nakit);
+
+            Assert.Equal("PC-1", kapanan.Masa.Ad);
+            Assert.Equal("Ahmet Yılmaz", kapanan.Musteri?.AdSoyad);
+            Assert.Equal("Kola", kapanan.Siparisler.Single().Urun.Ad);
+        }
+
+        [Fact]
         public void Kapat_GecersizBitisZamaniniReddeder()
         {
             int oturumId = _servis.Baslat(Pc1).Id;

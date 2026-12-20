@@ -158,6 +158,7 @@ namespace OyunKafe.Business
             using var context = new OyunKafeContext();
             var oturum = context.Oturumlar
                 .Include(o => o.Masa)
+                .Include(o => o.Musteri)
                 .Include(o => o.Siparisler).ThenInclude(s => s.Urun)
                 .FirstOrDefault(o => o.Id == oturumId)
                 ?? throw new IsKuraliException("Oturum bulunamadı.");
