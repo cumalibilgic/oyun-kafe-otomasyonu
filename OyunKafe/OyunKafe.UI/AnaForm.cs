@@ -4,6 +4,7 @@ using DevExpress.XtraEditors.Controls;
 using OyunKafe.Business;
 using OyunKafe.Entities;
 using OyunKafe.UI.Modeller;
+using OyunKafe.UI.Raporlar;
 using OyunKafe.UI.Yardimcilar;
 
 namespace OyunKafe.UI
@@ -351,8 +352,15 @@ namespace OyunKafe.UI
             if (form.ShowDialog(this) != DialogResult.OK)
                 return;
 
-            Islem.Calistir(this, () => _oturumServisi.Kapat(oturumId, form.Odeme, an));
+            Oturum? kapanan = null;
+            Islem.Calistir(this, () => kapanan = _oturumServisi.Kapat(oturumId, form.Odeme, an));
             TumunuYenile();
+
+            if (kapanan != null && form.FisIsteniyor)
+            {
+                using var fis = new HesapFisi(kapanan);
+                PdfCikti.KaydetVeAc(this, fis);
+            }
         }
 
         private void timerYenile_Tick(object sender, EventArgs e)

@@ -27,9 +27,11 @@ namespace OyunKafe.UI
             lblToplam = new DevExpress.XtraEditors.LabelControl();
             lblOdeme = new DevExpress.XtraEditors.LabelControl();
             radioOdeme = new DevExpress.XtraEditors.RadioGroup();
+            chkFis = new DevExpress.XtraEditors.CheckEdit();
             btnHesabiAl = new DevExpress.XtraEditors.SimpleButton();
             btnVazgec = new DevExpress.XtraEditors.SimpleButton();
             ((System.ComponentModel.ISupportInitialize)radioOdeme.Properties).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)chkFis.Properties).BeginInit();
             SuspendLayout();
             //
             // lblMasa
@@ -118,10 +120,18 @@ namespace OyunKafe.UI
             radioOdeme.Size = new Size(204, 34);
             radioOdeme.TabIndex = 9;
             //
+            // chkFis
+            //
+            chkFis.Location = new Point(118, 214);
+            chkFis.Name = "chkFis";
+            chkFis.Properties.Caption = "Fişi PDF olarak kaydet";
+            chkFis.Size = new Size(206, 20);
+            chkFis.TabIndex = 12;
+            //
             // btnHesabiAl
             //
             btnHesabiAl.DialogResult = DialogResult.OK;
-            btnHesabiAl.Location = new Point(120, 220);
+            btnHesabiAl.Location = new Point(120, 248);
             btnHesabiAl.Name = "btnHesabiAl";
             btnHesabiAl.Size = new Size(110, 30);
             btnHesabiAl.TabIndex = 10;
@@ -130,7 +140,7 @@ namespace OyunKafe.UI
             // btnVazgec
             //
             btnVazgec.DialogResult = DialogResult.Cancel;
-            btnVazgec.Location = new Point(236, 220);
+            btnVazgec.Location = new Point(236, 248);
             btnVazgec.Name = "btnVazgec";
             btnVazgec.Size = new Size(88, 30);
             btnVazgec.TabIndex = 11;
@@ -142,9 +152,10 @@ namespace OyunKafe.UI
             AutoScaleDimensions = new SizeF(6F, 13F);
             AutoScaleMode = AutoScaleMode.Font;
             CancelButton = btnVazgec;
-            ClientSize = new Size(340, 266);
+            ClientSize = new Size(340, 294);
             Controls.Add(btnVazgec);
             Controls.Add(btnHesabiAl);
+            Controls.Add(chkFis);
             Controls.Add(radioOdeme);
             Controls.Add(lblOdeme);
             Controls.Add(lblToplam);
@@ -163,6 +174,7 @@ namespace OyunKafe.UI
             StartPosition = FormStartPosition.CenterParent;
             Text = "Hesap";
             ((System.ComponentModel.ISupportInitialize)radioOdeme.Properties).EndInit();
+            ((System.ComponentModel.ISupportInitialize)chkFis.Properties).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -179,6 +191,7 @@ namespace OyunKafe.UI
         private DevExpress.XtraEditors.LabelControl lblToplam;
         private DevExpress.XtraEditors.LabelControl lblOdeme;
         private DevExpress.XtraEditors.RadioGroup radioOdeme;
+        private DevExpress.XtraEditors.CheckEdit chkFis;
         private DevExpress.XtraEditors.SimpleButton btnHesabiAl;
         private DevExpress.XtraEditors.SimpleButton btnVazgec;
     }

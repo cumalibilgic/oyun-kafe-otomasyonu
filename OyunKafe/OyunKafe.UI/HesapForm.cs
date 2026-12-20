@@ -26,5 +26,7 @@ namespace OyunKafe.UI
         }
 
         public OdemeTuru Odeme => radioOdeme.SelectedIndex == 1 ? OdemeTuru.Kart : OdemeTuru.Nakit;
+
+        public bool FisIsteniyor => chkFis.Checked;
     }
 }
