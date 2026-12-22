@@ -29,17 +29,17 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 |---|---|
 | ![Günlük rapor](docs/ekranlar/gunluk-rapor.png) | ![Masa yönetimi](docs/ekranlar/masa-yonetimi.png) |
 
-| Ürün ve stok yönetimi |
-|---|
-| ![Ürün yönetimi](docs/ekranlar/urun-yonetimi.png) |
+| Ürün ve stok yönetimi | Müşteri yönetimi |
+|---|---|
+| ![Ürün yönetimi](docs/ekranlar/urun-yonetimi.png) | ![Müşteri yönetimi](docs/ekranlar/musteri-yonetimi.png) |
 
 **Rezervasyonlar**
 
 ![Rezervasyonlar](docs/ekranlar/rezervasyonlar.png)
 
-**Hesap ve ödeme türü**
-
-![Hesap penceresi](docs/ekranlar/hesap.png)
+| Hesap ve ödeme türü | Masa değiştirme |
+|---|---|
+| ![Hesap penceresi](docs/ekranlar/hesap.png) | ![Masa değiştirme](docs/ekranlar/masa-degistir.png) |
 
 **PDF çıktıları**
 
@@ -84,6 +84,14 @@ OyunKafe.Entities    → Varlık sınıfları (Masa, Urun, Musteri, Oturum, Otur
 
 Veritabanı dosyası (`oyunkafe.db`) ilk çalıştırmada örnek verilerle birlikte otomatik oluşturulur.
 
+![ER diyagramı](docs/diyagramlar/er.png)
+
+### UML Diyagramları
+
+![Sınıf diyagramı](docs/diyagramlar/sinif-varliklar.png)
+
+Diğer diyagramlar (kullanım durumu, etkinlik, sıra, iletişim, servis sınıfları) [docs/diyagramlar](docs/diyagramlar) klasöründedir.
+
 ### OOP Kavramları
 
 | Kavram | Nerede |
@@ -121,6 +129,15 @@ Komut satırından çalıştırmak için:
 
 ```powershell
 dotnet run --project OyunKafe/OyunKafe.UI
+```
+
+### Kurulum Dosyası Oluşturma
+
+[Inno Setup 6](https://jrsoftware.org/isinfo.php) kurulu olmalıdır. Betik uygulamayı .NET ile birlikte yayımlar ve
+`kurulum/cikti/OyunKafeKurulum.exe` dosyasını oluşturur:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File kurulum/olustur.ps1
 ```
 
 ### Testleri Çalıştırma
