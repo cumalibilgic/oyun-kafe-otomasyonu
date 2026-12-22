@@ -20,7 +20,7 @@ stok takip edilir ve gün sonu raporu alınır. Günlük rapor ekranında, gün�
 - **Yönetim ekranları:** Masa, ürün, müşteri ve rezervasyon için ekle / listele / güncelle / sil (CRUD).
 - **Günlük rapor:** Seçilen güne ait oturumlar, gelir özeti, nakit/kart dağılımı, masa bazında gelir grafiği, Excel'e ve PDF'e aktarma.
 - **PDF hesap fişi:** Oturum kapatılırken istenirse hesap fişi PDF olarak kaydedilir.
-- **Yapay zeka asistanı:** Günün oturum, sipariş ve stok verilerini Gemini'ye gönderip özet ve işletme önerisi alma ya da serbest soru sorma (örn. *"Hangi ürünün stoğunu artırmalıyım?"*). Müşteri adı ve telefonu gönderilmez.
+- **Yapay zeka asistanı:** Günün oturum, sipariş ve stok verilerini Gemini'ye gönderip özet ve işletme önerisi alma ya da serbest soru sorma (örn. *"Hangi ürünün stoğunu artırmalıyım?"*). Müşteri adı ve telefonu gönderilmez. Ana model yoğunsa kendiliğinden yedek modele geçilir.
 - **Doğrulama ve hata mesajları:** Boş/hatalı girişler, dolu masaya yeni oturum, yetersiz stok gibi durumlarda kullanıcıya anlaşılır uyarılar gösterilir.
 
 ## Ekran Görüntüleri
@@ -58,7 +58,7 @@ PDF'lerdeki kırmızı yazı, DevExpress deneme sürümünün otomatik eklediği
 | Arayüz | DevExpress WinForms 26.1 (RibbonForm, TileControl, GridControl, ChartControl, LookUpEdit vb.) |
 | Veritabanı | SQLite |
 | Veri erişimi | Entity Framework Core 10 (Code First) |
-| Yapay zeka | Google Gemini API (`gemini-3.6-flash`), `HttpClient` ile REST çağrısı |
+| Yapay zeka | Google Gemini API (`gemini-3.6-flash`, yoğunlukta `gemini-3.5-flash-lite`), `HttpClient` ile REST çağrısı |
 
 ## Mimari
 
@@ -150,7 +150,7 @@ powershell -ExecutionPolicy Bypass -File kurulum/olustur.ps1
 
 ### Testleri Çalıştırma
 
-Ücret hesabı, oturum, stok ve kayıt kuralları xUnit testleriyle doğrulanır. Testler kendi geçici veritabanını kullanır,
+Ücret hesabı, oturum, stok, kayıt kuralları ve yapay zeka servisi xUnit testleriyle doğrulanır. Testler kendi geçici veritabanını kullanır,
 uygulamanın verisine dokunmaz.
 
 ```powershell
