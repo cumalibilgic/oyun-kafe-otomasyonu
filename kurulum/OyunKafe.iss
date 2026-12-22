@@ -16,6 +16,8 @@ PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\OyunKafe
 DefaultGroupName={#Ad}
 DisableProgramGroupPage=yes
+; Kaldirinca veritabani klasorde kalir; yeniden kurarken klasor uyarisi cikmasin
+DirExistsWarning=no
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=cikti
@@ -23,6 +25,8 @@ OutputBaseFilename=OyunKafeKurulum
 UninstallDisplayIcon={app}\{#Exe}
 Compression=lzma2
 SolidCompression=yes
+LZMAUseSeparateProcess=yes
+LZMANumBlockThreads=4
 WizardStyle=modern
 
 [Languages]
