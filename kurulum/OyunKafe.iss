@@ -2,7 +2,7 @@
 ; Once "kurulum\olustur.ps1" calistirilir; o betik uygulamayi yayimlar ve bu dosyayi derler.
 
 #define Ad "Oyun Kafe Otomasyonu"
-#define Surum "1.0.0"
+#define Surum "1.0.1"
 #define Exe "OyunKafe.UI.exe"
 
 [Setup]
