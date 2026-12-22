@@ -106,6 +106,14 @@ Diğer diyagramlar (kullanım durumu, etkinlik, sıra, iletişim, servis sınıf
 
 ## Kurulum ve Çalıştırma
 
+### Hazır Kurulum Dosyası
+
+Uygulamayı yalnızca kullanmak için [OyunKafeKurulum.exe](https://github.com/cumalibilgic/oyun-kafe-otomasyonu/releases/latest/download/OyunKafeKurulum.exe)
+dosyasını indirip çalıştırmak yeterlidir; .NET veya başka bir program gerekmez. Dosya dijital olarak imzalı olmadığı için
+Windows uyarı gösterebilir: **Ek bilgi > Yine de çalıştır**.
+
+Kaynak koddan çalıştırmak için aşağıdaki adımları izleyin.
+
 ### Gereksinimler
 
 - Windows 10/11
